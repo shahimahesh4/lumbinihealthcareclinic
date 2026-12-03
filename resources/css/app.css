@@ -11,7 +11,7 @@
     --font-primary: 'Karla', Tahoma, Geneva, sans-serif;
     --font-heading: 'Prata', Georgia, serif;
     --font-sans: 'Karla', Tahoma, Geneva, sans-serif;
-    --color-brand-primary: #e12454;
+    --color-brand-primary: #b10303;
     --color-brand-dark: #223645;
     --color-brand-slate: #647589;
     --color-brand-footer: #172431;
@@ -22,11 +22,11 @@
     --font-family-heading: 'Prata', Georgia, serif;
     --color-text-primary: #223645;
     --color-text-secondary: #647589;
-    --color-text-inverse: #e12454;
+    --color-text-inverse: #b10303;
     --color-surface-base: #000000;
     --color-surface-strong: #535353;
     --color-border-muted: #ffffff;
-    --color-focus-ring: #e12454;
+    --color-focus-ring: #b10303;
 }
 
 body {

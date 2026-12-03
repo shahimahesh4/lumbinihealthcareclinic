@@ -80,6 +80,15 @@ class SliderResource extends Resource
                                     ->default(720)
                                     ->required()
                                     ->helperText('The banner always fills the screen width. Set its desktop height between 360 and 1200 px.'),
+                                TextInput::make('desktop_image_max_width')
+                                    ->label('Desktop image optimization width')
+                                    ->numeric()
+                                    ->minValue(1200)
+                                    ->maxValue(3840)
+                                    ->suffix('px')
+                                    ->default(1920)
+                                    ->required()
+                                    ->helperText('Maximum stored image width. Larger uploads are resized proportionally without cropping.'),
                             ]),
                         Tab::make('Mobile')
                             ->icon('heroicon-o-device-phone-mobile')

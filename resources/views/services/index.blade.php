@@ -66,8 +66,10 @@
 <!-- 1. BREADCRUMB / HERO BANNER (Deep Slate #172431)             -->
 <!-- ============================================================ -->
 <section class="relative bg-[#172431] text-white py-16 sm:py-20 overflow-hidden border-b border-slate-800">
+    <img src="{{ asset('images/page-header.png') }}" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover object-center">
+    <div class="absolute inset-0 bg-[#172431]/80"></div>
     <!-- Subtle background accents -->
-    <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#e12454]/10 blur-3xl pointer-events-none"></div>
+    <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#b10303]/10 blur-3xl pointer-events-none"></div>
     <div class="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-blue-500/10 blur-3xl pointer-events-none"></div>
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -78,11 +80,11 @@
                 <span>Home</span>
             </a>
             <i class="fa-solid fa-chevron-right text-[9px] text-slate-600"></i>
-            <span class="text-[#e12454]">Clinical Services</span>
+            <span class="text-[#b10303]">Clinical Services</span>
         </nav>
 
         <div class="max-w-3xl space-y-3">
-            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e12454]/20 border border-[#e12454]/40 text-[#e12454] text-xs font-bold uppercase tracking-wider">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#b10303]/20 border border-[#b10303]/40 text-[#b10303] text-xs font-bold uppercase tracking-wider">
                 <i class="fa-solid fa-sparkles text-[10px]"></i> Specialized Departments
             </span>
             <h1 class="text-3xl sm:text-4xl md:text-5xl font-['Prata',serif] text-white leading-tight">
@@ -101,10 +103,10 @@
 <div class="bg-rose-50/70 border-b border-rose-100 py-3.5 px-4 text-xs font-medium text-[#223645]">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2">
-            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#e12454] text-white text-[10px]">
+            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#b10303] text-white text-[10px]">
                 <i class="fa-solid fa-phone"></i>
             </span>
-            <span>Emergency & OPD Booking Helpline: <strong class="text-[#e12454]">+977-071-591486</strong></span>
+            <span>Emergency & OPD Booking Helpline: <strong class="text-[#b10303]">+977-071-591486</strong></span>
         </div>
         <div class="flex items-center gap-4 text-slate-600">
             <span class="hidden sm:inline flex items-center gap-1.5">
@@ -125,7 +127,7 @@
         
         <!-- Section Header -->
         <div class="text-center max-w-3xl mx-auto mb-16 space-y-3">
-            <div class="text-[#e12454] text-xs sm:text-sm font-bold uppercase tracking-widest">
+            <div class="text-[#b10303] text-xs sm:text-sm font-bold uppercase tracking-widest">
                 - CLINICAL EXCELLENCE -
             </div>
             <h2 class="text-3xl sm:text-4xl lg:text-[42px] font-['Prata',serif] text-[#223645] leading-snug">
@@ -149,7 +151,7 @@
                         <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
                         
                         <!-- Icon Badge -->
-                        <div class="absolute bottom-4 left-5 w-12 h-12 rounded-xl bg-white text-[#e12454] shadow-md flex items-center justify-center text-xl group-hover:bg-[#e12454] group-hover:text-white transition">
+                        <div class="absolute bottom-4 left-5 w-12 h-12 rounded-xl bg-white text-[#b10303] shadow-md flex items-center justify-center text-xl group-hover:bg-[#b10303] group-hover:text-white transition">
                             @if (str_contains($service->icon, 'heart'))
                                 <i class="fa-solid fa-heart-pulse"></i>
                             @elseif (str_contains($service->icon, 'stethoscope'))
@@ -176,7 +178,7 @@
                     <!-- Card Body -->
                     <div class="p-6 flex-1 flex flex-col justify-between">
                         <div>
-                            <h3 class="text-xl sm:text-2xl font-['Prata',serif] font-bold text-[#223645] mb-2.5 group-hover:text-[#e12454] transition">
+                            <h3 class="text-xl sm:text-2xl font-['Prata',serif] font-bold text-[#223645] mb-2.5 group-hover:text-[#b10303] transition">
                                 <a href="{{ route('services.show', $service->slug) }}" class="hover:underline">
                                     {{ $service->title }}
                                 </a>
@@ -185,34 +187,17 @@
                                 {{ $service->short_description }}
                             </p>
 
-                            <!-- Key Features / Procedures Chips (if available) -->
-                            @if (!empty($service->features) && is_array($service->features))
-                                <div class="mb-5 space-y-2 pt-2 border-t border-slate-100">
-                                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Key Procedures:</p>
-                                    <div class="flex flex-wrap gap-1.5">
-                                        @foreach (array_slice($service->features, 0, 3) as $feature)
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-100 text-xs text-slate-700 font-medium">
-                                                <i class="fa-solid fa-check text-[10px] text-[#e12454]"></i>
-                                                {{ $feature }}
-                                            </span>
-                                        @endforeach
-                                        @if (count($service->features) > 3)
-                                            <span class="text-xs text-slate-500 self-center font-bold">+{{ count($service->features) - 3 }} more</span>
-                                        @endif
-                                    </div>
-                                </div>
-                            @endif
                         </div>
 
                         <!-- Action Buttons -->
                         <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
                             <a href="{{ route('services.show', $service->slug) }}" 
-                               class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#223645] hover:text-[#e12454] uppercase tracking-wider transition">
+                               class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#223645] hover:text-[#b10303] uppercase tracking-wider transition">
                                 <span>Clinical Details</span>
-                                <i class="fa-solid fa-angles-right text-[10px] text-[#e12454]"></i>
+                                <i class="fa-solid fa-angles-right text-[10px] text-[#b10303]"></i>
                             </a>
                             <a href="{{ route('services.show', $service->slug) }}#appointment" 
-                               class="px-4 py-2 rounded-full bg-slate-100 hover:bg-[#e12454] hover:text-white text-[#223645] text-xs sm:text-sm font-bold transition">
+                               class="px-4 py-2 rounded-full bg-slate-100 hover:bg-[#b10303] hover:text-white text-[#223645] text-xs sm:text-sm font-bold transition">
                                 Book Now
                             </a>
                         </div>
@@ -233,7 +218,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             
             <div class="flex items-start gap-4">
-                <div class="w-12 h-12 rounded-xl bg-rose-50 text-[#e12454] flex items-center justify-center text-xl shrink-0">
+                <div class="w-12 h-12 rounded-xl bg-rose-50 text-[#b10303] flex items-center justify-center text-xl shrink-0">
                     <i class="fa-solid fa-user-doctor"></i>
                 </div>
                 <div>
@@ -245,7 +230,7 @@
             </div>
 
             <div class="flex items-start gap-4">
-                <div class="w-12 h-12 rounded-xl bg-rose-50 text-[#e12454] flex items-center justify-center text-xl shrink-0">
+                <div class="w-12 h-12 rounded-xl bg-rose-50 text-[#b10303] flex items-center justify-center text-xl shrink-0">
                     <i class="fa-solid fa-laptop-medical"></i>
                 </div>
                 <div>
@@ -257,7 +242,7 @@
             </div>
 
             <div class="flex items-start gap-4">
-                <div class="w-12 h-12 rounded-xl bg-rose-50 text-[#e12454] flex items-center justify-center text-xl shrink-0">
+                <div class="w-12 h-12 rounded-xl bg-rose-50 text-[#b10303] flex items-center justify-center text-xl shrink-0">
                     <i class="fa-solid fa-clock-rotate-left"></i>
                 </div>
                 <div>
@@ -269,7 +254,7 @@
             </div>
 
             <div class="flex items-start gap-4">
-                <div class="w-12 h-12 rounded-xl bg-rose-50 text-[#e12454] flex items-center justify-center text-xl shrink-0">
+                <div class="w-12 h-12 rounded-xl bg-rose-50 text-[#b10303] flex items-center justify-center text-xl shrink-0">
                     <i class="fa-solid fa-hand-holding-heart"></i>
                 </div>
                 <div>
@@ -290,7 +275,7 @@
 <section id="appointment" class="py-20 bg-slate-50 border-b border-slate-200">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center mb-10 space-y-2">
-            <span class="text-[#e12454] text-xs sm:text-sm font-bold uppercase tracking-widest">- QUICK RESERVATION -</span>
+            <span class="text-[#b10303] text-xs sm:text-sm font-bold uppercase tracking-widest">- QUICK RESERVATION -</span>
             <h2 class="text-3xl sm:text-4xl font-['Prata',serif] text-[#223645]">
                 Schedule Your Consultation or Diagnostic Test
             </h2>

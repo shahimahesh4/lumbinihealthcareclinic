@@ -15,6 +15,7 @@ class Slider extends Model
         'mobile_title',
         'mobile_subtitle',
         'desktop_height',
+        'desktop_image_max_width',
         'mobile_height',
         'tablet_height',
         'button_text',
@@ -27,6 +28,7 @@ class Slider extends Model
         'is_active' => 'boolean',
         'order' => 'integer',
         'desktop_height' => 'integer',
+        'desktop_image_max_width' => 'integer',
         'mobile_height' => 'integer',
         'tablet_height' => 'integer',
     ];

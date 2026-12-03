@@ -84,30 +84,29 @@
 <!-- 1. BREADCRUMB / HERO BANNER (Deep Slate #172431)             -->
 <!-- ============================================================ -->
 <section class="relative bg-[#172431] text-white py-16 sm:py-20 overflow-hidden border-b border-slate-800">
-    <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#e12454]/10 blur-3xl pointer-events-none"></div>
+    <img src="{{ $service->slug === 'gynecology-obstetrics' ? asset('images/gynecology-header.png') : asset('images/page-header.png') }}" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover object-center">
+    <div class="absolute inset-0 bg-[#172431]/85"></div>
+    <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#b10303]/10 blur-3xl pointer-events-none"></div>
     <div class="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-rose-500/10 blur-3xl pointer-events-none"></div>
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <!-- Breadcrumb Nav -->
-        <nav class="flex items-center gap-2 text-xs font-semibold text-slate-400 mb-4" aria-label="Breadcrumb">
+        <nav class="flex items-center gap-2 text-xs font-semibold text-slate-100 mb-4 drop-shadow" aria-label="Breadcrumb">
             <a href="{{ route('home') }}" class="hover:text-white transition flex items-center gap-1.5">
                 <i class="fa-solid fa-house text-[10px]"></i>
                 <span>Home</span>
             </a>
-            <i class="fa-solid fa-chevron-right text-[9px] text-slate-600"></i>
+            <i class="fa-solid fa-chevron-right text-[9px] text-slate-300"></i>
             <a href="{{ route('services.index') }}" class="hover:text-white transition">Clinical Services</a>
-            <i class="fa-solid fa-chevron-right text-[9px] text-slate-600"></i>
-            <span class="text-[#e12454] truncate max-w-xs">{{ $service->title }}</span>
+            <i class="fa-solid fa-chevron-right text-[9px] text-slate-300"></i>
+            <span class="text-rose-200 truncate max-w-xs">{{ $service->title }}</span>
         </nav>
 
         <div class="max-w-3xl space-y-3">
-            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e12454]/20 border border-[#e12454]/40 text-[#e12454] text-xs font-bold uppercase tracking-wider">
-                <i class="fa-solid fa-stethoscope text-[10px]"></i> Department Overview
-            </span>
-            <h1 class="text-3xl sm:text-4xl md:text-5xl font-['Prata',serif] text-white leading-tight">
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-['Prata',serif] text-white leading-tight drop-shadow-lg">
                 {{ $service->title }}
             </h1>
-            <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+            <p class="text-slate-100 text-base sm:text-lg leading-relaxed drop-shadow">
                 {{ $service->short_description }}
             </p>
         </div>
@@ -131,7 +130,7 @@
                          class="w-full h-80 sm:h-96 md:h-[450px] object-cover">
                     
                     <div class="absolute bottom-4 left-5 bg-white/95 backdrop-blur-md px-4 py-2 rounded-xl shadow-md flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-lg bg-[#e12454] text-white flex items-center justify-center text-lg">
+                        <div class="w-10 h-10 rounded-lg bg-[#b10303] text-white flex items-center justify-center text-lg">
                             @if (str_contains($service->icon, 'heart'))
                                 <i class="fa-solid fa-heart-pulse"></i>
                             @elseif (str_contains($service->icon, 'stethoscope'))
@@ -156,7 +155,7 @@
                 <!-- 2. In-Depth Clinical Description -->
                 <div class="bg-white rounded-2xl p-6 sm:p-10 border border-slate-200/90 shadow-sm space-y-5">
                     <div class="border-b border-slate-100 pb-4">
-                        <span class="text-[#e12454] text-xs font-bold uppercase tracking-widest block mb-1">
+                        <span class="text-[#b10303] text-xs font-bold uppercase tracking-widest block mb-1">
                             - DEPARTMENT OVERVIEW -
                         </span>
                         <h2 class="text-2xl sm:text-3xl font-['Prata',serif] text-[#223645]">
@@ -181,7 +180,7 @@
                 @if (!empty($service->features) && is_array($service->features))
                     <div class="bg-white rounded-2xl p-6 sm:p-10 border border-slate-200/90 shadow-sm space-y-6">
                         <div class="border-b border-slate-100 pb-4">
-                            <span class="text-[#e12454] text-xs font-bold uppercase tracking-widest block mb-1">
+                            <span class="text-[#b10303] text-xs font-bold uppercase tracking-widest block mb-1">
                                 - MEDICAL SCOPE -
                             </span>
                             <h2 class="text-2xl sm:text-3xl font-['Prata',serif] text-[#223645]">
@@ -192,7 +191,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             @foreach ($service->features as $feature)
                                 <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100 hover:border-rose-200 transition">
-                                    <div class="w-6 h-6 rounded-full bg-rose-50 text-[#e12454] flex items-center justify-center text-xs shrink-0 mt-0.5">
+                                    <div class="w-6 h-6 rounded-full bg-rose-50 text-[#b10303] flex items-center justify-center text-xs shrink-0 mt-0.5">
                                         <i class="fa-solid fa-check"></i>
                                     </div>
                                     <span class="text-sm sm:text-base font-semibold text-[#223645]">
@@ -232,7 +231,7 @@
                 @if (!empty($service->faqs) && is_array($service->faqs))
                     <div class="bg-white rounded-2xl p-6 sm:p-10 border border-slate-200/90 shadow-sm space-y-6" x-data="{ openFaq: null }">
                         <div class="border-b border-slate-100 pb-4">
-                            <span class="text-[#e12454] text-xs font-bold uppercase tracking-widest block mb-1">
+                            <span class="text-[#b10303] text-xs font-bold uppercase tracking-widest block mb-1">
                                 - QUESTIONS & ANSWERS -
                             </span>
                             <h2 class="text-2xl sm:text-3xl font-['Prata',serif] text-[#223645]">
@@ -247,7 +246,7 @@
                                             @click="openFaq = (openFaq === {{ $index }} ? null : {{ $index }})"
                                             class="w-full text-left p-4.5 bg-slate-50/70 hover:bg-slate-100/70 flex items-center justify-between gap-4 transition font-bold text-base sm:text-lg font-['Prata',serif] text-[#223645] cursor-pointer">
                                         <span>{{ $faq['question'] ?? '' }}</span>
-                                        <i class="fa-solid text-xs text-[#e12454] transition-transform duration-200"
+                                        <i class="fa-solid text-xs text-[#b10303] transition-transform duration-200"
                                            :class="openFaq === {{ $index }} ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
                                     </button>
                                     
@@ -265,11 +264,11 @@
                 <!-- 6. Bottom Direct Doctors Callout -->
                 <div class="bg-gradient-to-r from-[#223645] to-[#172431] rounded-2xl p-6 sm:p-8 text-white flex flex-col sm:flex-row items-center justify-between gap-6 shadow-md">
                     <div class="space-y-1.5 text-center sm:text-left">
-                        <span class="text-[#e12454] text-xs font-bold uppercase tracking-widest">Consult A Specialist</span>
+                        <span class="text-[#b10303] text-xs font-bold uppercase tracking-widest">Consult A Specialist</span>
                         <h3 class="text-xl sm:text-2xl font-['Prata',serif]">Need Personal Medical Advice?</h3>
                         <p class="text-sm sm:text-base text-slate-300">Our senior physicians and gynecologists are available for daily consultations.</p>
                     </div>
-                    <a href="#appointment" class="px-6 py-3 rounded-full bg-[#e12454] hover:bg-[#c91845] text-white text-xs sm:text-sm font-bold uppercase tracking-wider transition shrink-0 shadow-md">
+                    <a href="#appointment" class="px-6 py-3 rounded-full bg-[#b10303] hover:bg-[#c91845] text-white text-xs sm:text-sm font-bold uppercase tracking-wider transition shrink-0 shadow-md">
                         Book Slot Now &rarr;
                     </a>
                 </div>
@@ -283,7 +282,7 @@
                 <div class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm space-y-4">
                     <h3 class="font-['Prata',serif] font-bold text-lg sm:text-xl text-[#223645] pb-3 border-b border-slate-100 flex items-center justify-between">
                         <span>Clinical Departments</span>
-                        <i class="fa-solid fa-hospital text-xs text-[#e12454]"></i>
+                        <i class="fa-solid fa-hospital text-xs text-[#b10303]"></i>
                     </h3>
 
                     <ul class="space-y-1.5 text-sm font-semibold">
@@ -293,7 +292,7 @@
                             @endphp
                             <li>
                                 <a href="{{ route('services.show', $otherService->slug) }}" 
-                                   class="flex items-center justify-between p-3 rounded-xl transition {{ $isActive ? 'bg-[#e12454] text-white shadow-md' : 'bg-slate-50 text-slate-700 hover:bg-rose-50 hover:text-[#e12454]' }}">
+                                   class="flex items-center justify-between p-3 rounded-xl transition {{ $isActive ? 'bg-[#b10303] text-white shadow-md' : 'bg-slate-50 text-slate-700 hover:bg-rose-50 hover:text-[#b10303]' }}">
                                     <span class="flex items-center gap-2.5 truncate">
                                         <i class="fa-solid {{ $isActive ? 'fa-circle-check text-white' : 'fa-circle-chevron-right text-slate-400' }} text-[11px]"></i>
                                         <span class="truncate">{{ $otherService->title }}</span>
@@ -306,7 +305,7 @@
                 </div>
 
                 <!-- 2. Emergency Hotline Card -->
-                <div class="rounded-2xl p-6 bg-gradient-to-br from-[#e12454] to-[#c91845] text-white shadow-lg space-y-4 relative overflow-hidden">
+                <div class="rounded-2xl p-6 bg-gradient-to-br from-[#b10303] to-[#c91845] text-white shadow-lg space-y-4 relative overflow-hidden">
                     <div class="absolute -right-6 -bottom-6 text-white/10 text-8xl pointer-events-none">
                         <i class="fa-solid fa-truck-medical"></i>
                     </div>
@@ -322,7 +321,7 @@
                     </div>
 
                     <div class="relative z-10 pt-2">
-                        <a href="tel:+977071591486" class="w-full py-3 px-4 rounded-xl bg-white text-[#e12454] hover:bg-slate-100 transition font-bold text-sm flex items-center justify-center gap-2 shadow-sm">
+                        <a href="tel:+977071591486" class="w-full py-3 px-4 rounded-xl bg-white text-[#b10303] hover:bg-slate-100 transition font-bold text-sm flex items-center justify-center gap-2 shadow-sm">
                             <i class="fa-solid fa-phone text-xs"></i>
                             <span>+977-071-591486</span>
                         </a>
@@ -333,7 +332,7 @@
                 <div class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm space-y-4 text-sm">
                     <h3 class="font-['Prata',serif] font-bold text-lg text-[#223645] pb-3 border-b border-slate-100 flex items-center justify-between">
                         <span>Clinic Hours</span>
-                        <i class="fa-regular fa-clock text-xs text-[#e12454]"></i>
+                        <i class="fa-regular fa-clock text-xs text-[#b10303]"></i>
                     </h3>
 
                     <div class="space-y-2.5 text-slate-600">
@@ -352,15 +351,15 @@
                     </div>
 
                     <div class="pt-3 border-t border-slate-100 flex items-start gap-2.5 text-slate-500 text-xs sm:text-sm">
-                        <i class="fa-solid fa-location-dot text-[#e12454] mt-0.5"></i>
-                        <span>Siddharthanagar-8, Bhairahawa (Near Lumbini Eye Institute Road), Rupandehi, Nepal</span>
+                        <i class="fa-solid fa-location-dot text-[#b10303] mt-0.5"></i>
+                        <span>Mayadevi-8, Motkolwa, Lumbini Road, Bhairahawa, Rupandehi, Nepal</span>
                     </div>
                 </div>
 
                 <!-- 4. Quick Appointment Widget in Sidebar -->
                 <div id="appointment" class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm space-y-4">
                     <div class="border-b border-slate-100 pb-3">
-                        <span class="text-[#e12454] text-xs font-bold uppercase tracking-widest block">Direct Slot</span>
+                        <span class="text-[#b10303] text-xs font-bold uppercase tracking-widest block">Direct Slot</span>
                         <h3 class="font-['Prata',serif] font-bold text-lg sm:text-xl text-[#223645]">
                             Book For {{ $service->title }}
                         </h3>

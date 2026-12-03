@@ -7,11 +7,13 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Pages\Dashboard;
+use Filament\Forms\Components\Toggle;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
+use Filament\Tables\Columns\IconColumn;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -23,6 +25,18 @@ class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
+        Toggle::configureUsing(fn (Toggle $toggle) => $toggle
+            ->onColor('success')
+            ->offColor('danger')
+            ->onIcon('heroicon-m-check')
+            ->offIcon('heroicon-m-x-mark'));
+
+        IconColumn::configureUsing(fn (IconColumn $column) => $column
+            ->trueColor('success')
+            ->falseColor('danger')
+            ->trueIcon('heroicon-o-check-circle')
+            ->falseIcon('heroicon-o-x-circle'));
+
         return $panel
             ->default()
             ->id('admin')
@@ -40,7 +54,7 @@ class AdminPanelProvider extends PanelProvider
                     300 => '#fda4af',
                     400 => '#fb7185',
                     500 => '#f43f5e',
-                    600 => '#e12454', // Brivona crimson brand color
+                    600 => '#b10303', // Brivona crimson brand color
                     700 => '#be123c',
                     800 => '#9f1239',
                     900 => '#881337',

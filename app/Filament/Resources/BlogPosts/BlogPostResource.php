@@ -45,7 +45,11 @@ class BlogPostResource extends Resource
                 DatePicker::make('published_at')
                     ->label('Published Date'),
                 TextInput::make('image_url')
-                    ->label('Cover Image URL')
+                    ->label('Original / Full Image URL')
+                    ->url(),
+                TextInput::make('thumbnail_url')
+                    ->label('Homepage Thumbnail URL')
+                    ->helperText('Use a cropped 800 × 950 px image. The original image is shown on the article details page.')
                     ->url(),
                 Toggle::make('is_published')
                     ->label('Published')

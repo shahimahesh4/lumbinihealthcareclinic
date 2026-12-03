@@ -5,10 +5,15 @@ namespace App\Filament\Resources\Doctors;
 use App\Filament\Resources\Doctors\Pages\ManageDoctors;
 use App\Models\Doctor;
 use BackedEnum;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ForceDeleteAction;
+use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Actions\RestoreAction;
+use Filament\Actions\RestoreBulkAction;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -24,7 +29,12 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
+use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class DoctorResource extends Resource
@@ -32,6 +42,13 @@ class DoctorResource extends Resource
     protected static ?string $model = Doctor::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->withoutGlobalScopes([
+            SoftDeletingScope::class,
+        ]);
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -107,6 +124,11 @@ class DoctorResource extends Resource
                                     ->rows(3)
                                     ->required()
                                     ->columnSpanFull(),
+                                Textarea::make('homepage_message')
+                                    ->label('Homepage Doctor Message')
+                                    ->helperText('Shown in the “Message from Our Doctors” section. Leave blank to use the biography or short overview.')
+                                    ->rows(5)
+                                    ->columnSpanFull(),
                                 Textarea::make('biography')
                                     ->label('In-Depth Biography & Medical Philosophy')
                                     ->helperText('Detailed clinical background, accomplishments, and patient care approach.')
@@ -165,7 +187,13 @@ class DoctorResource extends Resource
                                     ->label('Doctor Portrait Photo')
                                     ->disk('public')
                                     ->directory('doctors')
+                                    ->visibility('public')
                                     ->image()
+                                    ->previewable()
+                                    ->deletable()
+                                    ->deleteUploadedFileUsing(fn (string $file): bool => Storage::disk('public')->delete($file))
+                                    ->imagePreviewHeight('220')
+                                    ->fetchFileInformation(false)
                                     ->imageEditor()
                                     ->columnSpanFull()
                                     ->helperText('Professional portrait photo of the doctor.'),
@@ -173,7 +201,13 @@ class DoctorResource extends Resource
                                     ->label('Social Share (OG) Image')
                                     ->disk('public')
                                     ->directory('doctors/seo')
+                                    ->visibility('public')
                                     ->image()
+                                    ->previewable()
+                                    ->deletable()
+                                    ->deleteUploadedFileUsing(fn (string $file): bool => Storage::disk('public')->delete($file))
+                                    ->imagePreviewHeight('220')
+                                    ->fetchFileInformation(false)
                                     ->imageEditor()
                                     ->columnSpanFull()
                                     ->helperText('Image for social media previews (1200x630 px). Defaults to portrait photo if empty.'),
@@ -246,6 +280,7 @@ class DoctorResource extends Resource
             ->columns([
                 ImageColumn::make('image_url')
                     ->label('Photo')
+                    ->disk('public')
                     ->circular(),
                 TextColumn::make('name')
                     ->searchable()
@@ -260,16 +295,15 @@ class DoctorResource extends Resource
                     ->badge()
                     ->color('info')
                     ->toggleable(),
-                TextColumn::make('nmc_number')
-                    ->label('NMC Reg')
-                    ->searchable()
-                    ->color('gray'),
                 TextColumn::make('consultation_fee')
                     ->label('Fee')
                     ->color('success'),
-                IconColumn::make('is_active')
-                    ->label('Active')
-                    ->boolean(),
+                ToggleColumn::make('is_active')
+                    ->label('Status')
+                    ->onColor('success')
+                    ->offColor('danger')
+                    ->onIcon('heroicon-m-check')
+                    ->offIcon('heroicon-m-x-mark'),
                 IconColumn::make('is_available_for_booking')
                     ->label('Booking')
                     ->boolean(),
@@ -278,13 +312,22 @@ class DoctorResource extends Resource
                     ->numeric()
                     ->sortable(),
             ])
+            ->filters([
+                TrashedFilter::make(),
+            ])
             ->recordActions([
-                EditAction::make()->slideOver(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make()->slideOver(),
+                    DeleteAction::make()->label('Move to trash')->visible(fn (Doctor $record): bool => ! $record->trashed()),
+                    RestoreAction::make()->visible(fn (Doctor $record): bool => $record->trashed()),
+                    ForceDeleteAction::make()->label('Delete permanently')->visible(fn (Doctor $record): bool => $record->trashed()),
+                ])->tooltip('Actions'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()->label('Move to trash'),
+                    RestoreBulkAction::make(),
+                    ForceDeleteBulkAction::make()->label('Delete permanently'),
                 ]),
             ]);
     }

@@ -6,10 +6,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 class Doctor extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $guarded = [];
 
@@ -72,7 +74,13 @@ class Doctor extends Model
     public function getProfileImageUrlAttribute(): string
     {
         if (!empty($this->image_url)) {
-            return str_starts_with($this->image_url, 'http') ? $this->image_url : asset('storage/' . $this->image_url);
+            if (str_starts_with($this->image_url, 'http')) {
+                return $this->image_url;
+            }
+
+            if (Storage::disk('public')->exists($this->image_url)) {
+                return asset('storage/' . $this->image_url);
+            }
         }
 
         return 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=600&q=80';
