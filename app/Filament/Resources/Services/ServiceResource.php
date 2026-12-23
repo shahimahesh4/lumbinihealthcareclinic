@@ -10,8 +10,13 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ForceDeleteAction;
+use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Actions\RestoreAction;
+use Filament\Actions\RestoreBulkAction;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -24,6 +29,8 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Str;
 
 class ServiceResource extends Resource
@@ -31,6 +38,13 @@ class ServiceResource extends Resource
     protected static ?string $model = Service::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSparkles;
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->withoutGlobalScopes([
+            SoftDeletingScope::class,
+        ]);
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -67,6 +81,15 @@ class ServiceResource extends Resource
                                 Toggle::make('is_featured')
                                     ->label('Featured on Homepage')
                                     ->default(true),
+                                Select::make('status')
+                                    ->label('Publication status')
+                                    ->options([
+                                        'published' => 'Published',
+                                        'draft' => 'Draft',
+                                    ])
+                                    ->default('published')
+                                    ->required()
+                                    ->helperText('Draft services are saved in the admin panel but hidden from the website.'),
                                 Textarea::make('short_description')
                                     ->label('Short Overview')
                                     ->helperText('Brief overview displayed on service cards and listings.')
@@ -103,6 +126,7 @@ class ServiceResource extends Resource
                                     ->disk('public')
                                     ->directory('services')
                                     ->image()
+                                    ->live()
                                     ->imageEditor()
                                     ->columnSpanFull()
                                     ->helperText('High resolution service image shown on service detail hero and card.'),
@@ -111,6 +135,7 @@ class ServiceResource extends Resource
                                     ->disk('public')
                                     ->directory('services/seo')
                                     ->image()
+                                    ->live()
                                     ->imageEditor()
                                     ->columnSpanFull()
                                     ->helperText('Optimized image for Facebook, Twitter, and WhatsApp social previews (1200x630 px recommended).'),
@@ -173,6 +198,7 @@ class ServiceResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->poll('5s')
             ->columns([
                 TextColumn::make('title')
                     ->searchable()
@@ -188,6 +214,10 @@ class ServiceResource extends Resource
                 IconColumn::make('is_featured')
                     ->label('Featured')
                     ->boolean(),
+                TextColumn::make('status')
+                    ->badge()
+                    ->color(fn (string $state): string => $state === 'published' ? 'success' : 'warning')
+                    ->formatStateUsing(fn (string $state): string => ucfirst($state)),
                 TextColumn::make('display_order')
                     ->label('Order')
                     ->sortable(),
@@ -196,15 +226,20 @@ class ServiceResource extends Resource
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->defaultSort('updated_at', 'desc')
             ->recordActions([
                 ActionGroup::make([
-                    EditAction::make()->slideOver(),
-                    DeleteAction::make(),
+                    EditAction::make()->slideOver()->visible(fn (Service $record): bool => ! $record->trashed()),
+                    DeleteAction::make()->label('Move to trash')->visible(fn (Service $record): bool => ! $record->trashed()),
+                    RestoreAction::make()->visible(fn (Service $record): bool => $record->trashed()),
+                    ForceDeleteAction::make()->label('Delete permanently')->visible(fn (Service $record): bool => $record->trashed()),
                 ])->tooltip('Actions'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()->label('Move to trash'),
+                    RestoreBulkAction::make(),
+                    ForceDeleteBulkAction::make()->label('Delete permanently'),
                 ]),
             ]);
     }

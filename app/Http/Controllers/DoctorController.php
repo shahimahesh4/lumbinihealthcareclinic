@@ -36,7 +36,7 @@ class DoctorController extends Controller
         }
 
         $doctors = $query->orderBy('display_order')->get();
-        $departments = Service::orderBy('display_order')->get();
+        $departments = Service::published()->orderBy('display_order')->get();
 
         // Schema.org ItemList of MedicalBusiness doctors
         $schemaData = [
@@ -97,7 +97,7 @@ class DoctorController extends Controller
             ->take(3)
             ->get();
 
-        $services = Service::orderBy('display_order')->get();
+        $services = Service::published()->orderBy('display_order')->get();
 
         // Schema.org Physician Structured Data
         $schemaData = [

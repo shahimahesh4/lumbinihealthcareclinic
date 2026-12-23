@@ -14,6 +14,10 @@ class GalleryAlbum extends Model
     {
         $path = $this->cover_image ?: ($this->images[0] ?? null);
 
+        if (is_array($path)) {
+            $path = $path['image'] ?? null;
+        }
+
         if (blank($path)) {
             return null;
         }
@@ -23,8 +27,13 @@ class GalleryAlbum extends Model
 
     public function imageUrls(): array
     {
-        return collect($this->images ?? [])
+        return collect([$this->cover_image])
+            ->merge($this->images ?? [])
+            ->map(fn (mixed $path): ?string => is_array($path) ? ($path['image'] ?? null) : $path)
+            ->filter()
             ->map(fn (string $path): string => str_starts_with($path, 'http') ? $path : asset('storage/' . $path))
+            ->unique()
+            ->values()
             ->all();
     }
 }

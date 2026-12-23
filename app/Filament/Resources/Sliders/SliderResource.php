@@ -7,10 +7,16 @@ use App\Filament\Resources\Sliders\Pages\EditSlider;
 use App\Filament\Resources\Sliders\Pages\ListSliders;
 use App\Models\Slider;
 use BackedEnum;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ForceDeleteAction;
+use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Actions\RestoreAction;
+use Filament\Actions\RestoreBulkAction;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -24,6 +30,8 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class SliderResource extends Resource
 {
@@ -36,6 +44,13 @@ class SliderResource extends Resource
     protected static string|\UnitEnum|null $navigationGroup = 'Settings';
 
     protected static ?string $recordTitleAttribute = 'title';
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->withoutGlobalScopes([
+            SoftDeletingScope::class,
+        ]);
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -214,12 +229,19 @@ class SliderResource extends Resource
             ->defaultSort('order')
             ->reorderable('order')
             ->recordActions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    ViewAction::make()->slideOver()->visible(fn (Slider $record): bool => ! $record->trashed()),
+                    EditAction::make()->visible(fn (Slider $record): bool => ! $record->trashed()),
+                    DeleteAction::make()->label('Move to trash')->visible(fn (Slider $record): bool => ! $record->trashed()),
+                    RestoreAction::make()->visible(fn (Slider $record): bool => $record->trashed()),
+                    ForceDeleteAction::make()->label('Delete permanently')->visible(fn (Slider $record): bool => $record->trashed()),
+                ])->tooltip('Actions'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()->label('Move to trash'),
+                    RestoreBulkAction::make(),
+                    ForceDeleteBulkAction::make()->label('Delete permanently'),
                 ]),
             ]);
     }

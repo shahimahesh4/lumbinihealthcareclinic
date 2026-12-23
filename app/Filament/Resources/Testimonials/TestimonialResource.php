@@ -5,10 +5,15 @@ namespace App\Filament\Resources\Testimonials;
 use App\Filament\Resources\Testimonials\Pages\ManageTestimonials;
 use App\Models\Testimonial;
 use BackedEnum;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ForceDeleteAction;
+use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Actions\RestoreAction;
+use Filament\Actions\RestoreBulkAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
@@ -18,12 +23,21 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class TestimonialResource extends Resource
 {
     protected static ?string $model = Testimonial::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChatBubbleBottomCenterText;
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->withoutGlobalScopes([
+            SoftDeletingScope::class,
+        ]);
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -57,6 +71,7 @@ class TestimonialResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->poll('5s')
             ->columns([
                 TextColumn::make('patient_name')
                     ->searchable()
@@ -73,13 +88,20 @@ class TestimonialResource extends Resource
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->defaultSort('updated_at', 'desc')
             ->recordActions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make()->visible(fn (Testimonial $record): bool => ! $record->trashed()),
+                    DeleteAction::make()->label('Move to trash')->visible(fn (Testimonial $record): bool => ! $record->trashed()),
+                    RestoreAction::make()->visible(fn (Testimonial $record): bool => $record->trashed()),
+                    ForceDeleteAction::make()->label('Delete permanently')->visible(fn (Testimonial $record): bool => $record->trashed()),
+                ])->tooltip('Actions'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()->label('Move to trash'),
+                    RestoreBulkAction::make(),
+                    ForceDeleteBulkAction::make()->label('Delete permanently'),
                 ]),
             ]);
     }

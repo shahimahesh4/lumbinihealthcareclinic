@@ -14,7 +14,7 @@ class ServiceController extends Controller
      */
     public function index(): View
     {
-        $services = Service::orderBy('display_order')->get();
+        $services = Service::published()->orderBy('display_order')->get();
         $doctors = Doctor::where('is_active', true)->orderBy('display_order')->get();
 
         return view('services.index', compact('services', 'doctors'));
@@ -25,8 +25,8 @@ class ServiceController extends Controller
      */
     public function show(string $slug): View
     {
-        $service = Service::where('slug', $slug)->firstOrFail();
-        $relatedServices = Service::where('id', '!=', $service->id)
+        $service = Service::published()->where('slug', $slug)->firstOrFail();
+        $relatedServices = Service::published()->where('id', '!=', $service->id)
             ->orderBy('display_order')
             ->take(5)
             ->get();

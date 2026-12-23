@@ -11,30 +11,50 @@
     --font-primary: 'Karla', Tahoma, Geneva, sans-serif;
     --font-heading: 'Prata', Georgia, serif;
     --font-sans: 'Karla', Tahoma, Geneva, sans-serif;
-    --color-brand-primary: #b10303;
-    --color-brand-dark: #223645;
-    --color-brand-slate: #647589;
-    --color-brand-footer: #172431;
+    --color-brand-primary: #0A6438;
+    --color-brand-dark: #013220;
+    --color-brand-gold: #C9A227;
+    --color-brand-surface: #F8FAFC;
+    --color-brand-slate: #527163;
+    --color-brand-footer: #013220;
 }
 
 :root {
     --font-family-primary: 'Karla', Tahoma, Geneva, sans-serif;
     --font-family-heading: 'Prata', Georgia, serif;
-    --color-text-primary: #223645;
-    --color-text-secondary: #647589;
-    --color-text-inverse: #b10303;
-    --color-surface-base: #000000;
+    --color-text-primary: #013220;
+    --color-text-secondary: #527163;
+    --color-text-inverse: #0A6438;
+    --color-surface-base: #F8FAFC;
     --color-surface-strong: #535353;
     --color-border-muted: #ffffff;
-    --color-focus-ring: #b10303;
+    --color-focus-ring: #C9A227;
+}
+
+[x-cloak] {
+    display: none !important;
 }
 
 body {
     font-family: var(--font-family-primary);
     color: var(--color-text-primary);
-    background-color: #ffffff;
+    background-color: #F8FAFC;
     line-height: 25px;
     -webkit-font-smoothing: antialiased;
+}
+
+main {
+    overflow-x: clip;
+}
+
+button,
+a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+    outline: 3px solid color-mix(in srgb, #C9A227 65%, transparent);
+    outline-offset: 3px;
 }
 
 h1, h2, h3, h4, .font-heading {
@@ -48,7 +68,7 @@ h1, h2, h3, h4, .font-heading {
     font-weight: 700;
     letter-spacing: 0.15em;
     text-transform: uppercase;
-    color: var(--color-brand-primary);
+    color: var(--color-brand-gold);
 }
 
 .section-title {
@@ -102,13 +122,205 @@ html {
 
 /* Subtle triangle/polygon geometric background pattern matching Brivona demo */
 .brivona-pattern-bg {
-    background-color: #f8fafc;
-    background-image: radial-gradient(#e2e8f0 0.75px, transparent 0.75px), radial-gradient(#e2e8f0 0.75px, #f8fafc 0.75px);
+    background-color: #F8FAFC;
+    background-image: radial-gradient(#e2e8f0 0.75px, transparent 0.75px), radial-gradient(#e2e8f0 0.75px, #F8FAFC 0.75px);
     background-size: 30px 30px;
     background-position: 0 0, 15px 15px;
 }
 
 /* Watermark line art container */
 .watermark-pattern {
-    background-image: radial-gradient(circle at 100% 100%, rgba(225, 36, 84, 0.03) 0, rgba(225, 36, 84, 0.03) 50px, transparent 50px);
+    background-image: radial-gradient(circle at 100% 100%, rgb(10 100 56 / 3%) 0, rgb(10 100 56 / 3%) 50px, transparent 50px);
+}
+
+/* Shared public-site refinement: clean, balanced navigation and icon scale. */
+.site-topbar {
+    background: linear-gradient(90deg, #013220 0%, #0A6438 54%, #013220 100%);
+    box-shadow: inset 0 -1px rgb(255 255 255 / 14%);
+}
+
+.site-header {
+    border-color: rgb(1 50 32 / 8%);
+    background: rgb(255 255 255 / 97%);
+    box-shadow: 0 5px 20px rgb(1 50 32 / 8%);
+    backdrop-filter: blur(12px);
+}
+
+.site-header-inner {
+    min-height: 5.75rem;
+}
+
+.site-logo {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    filter: none;
+}
+
+.site-nav {
+    gap: clamp(1.3rem, 2.1vw, 2.35rem);
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.site-nav-link {
+    position: relative;
+    padding-right: 0.1rem;
+    padding-left: 0.1rem;
+    letter-spacing: 0.01em;
+}
+
+.site-nav-link::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    content: '';
+    background: #0A6438;
+    border-radius: 999px;
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 180ms ease;
+}
+
+.site-nav-link:hover::after,
+.site-nav-link:focus-visible::after {
+    transform: scaleX(1);
+}
+
+.site-nav-link:focus-visible,
+.site-header-icon:focus-visible,
+.site-appointment-button:focus-visible {
+    outline: 3px solid rgb(201 162 39 / 42%);
+    outline-offset: 3px;
+}
+
+.site-header-actions {
+    gap: 0.5rem;
+}
+
+@media (min-width: 640px) {
+    .site-header-actions {
+        gap: 0.75rem;
+    }
+}
+
+.site-header-icon {
+    display: inline-flex;
+    width: 2.5rem;
+    height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 1.05rem;
+    line-height: 1;
+}
+
+.site-mobile-menu-toggle {
+    display: inline-flex;
+}
+
+@media (min-width: 1024px) {
+    .site-mobile-menu-toggle {
+        display: none !important;
+    }
+}
+
+.site-header-icon:hover,
+.site-header-icon:focus-visible {
+    background: #F8FAFC;
+    border-color: rgb(10 100 56 / 18%);
+}
+
+.site-appointment-button {
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    border: 1px solid transparent;
+    box-shadow: 0 8px 18px rgb(1 50 32 / 18%);
+}
+
+.site-appointment-button:hover,
+.site-appointment-button:focus-visible {
+    background: #0A6438;
+    box-shadow: 0 10px 24px rgb(10 100 56 / 25%);
+    transform: translateY(-1px);
+}
+
+/* Dedicated public appointment form: clearer labels and easier-to-scan fields. */
+.appointment-page-form form {
+    gap: 1.25rem;
+}
+
+.appointment-page-form form.space-y-4 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 1.5rem;
+}
+
+.appointment-page-form .grid {
+    row-gap: 1.5rem;
+    column-gap: 1.5rem;
+}
+
+.appointment-page-form label {
+    margin-bottom: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    color: #013220;
+}
+
+.appointment-page-form input,
+.appointment-page-form select,
+.appointment-page-form textarea {
+    min-height: 3.75rem;
+    background-color: #fff !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
+    font-size: 0.9375rem;
+}
+
+.appointment-page-form input::placeholder,
+.appointment-page-form textarea::placeholder {
+    color: #64748b;
+    opacity: 1;
+}
+
+.appointment-page-form textarea {
+    min-height: 7.5rem;
+    line-height: 1.6;
+}
+
+.appointment-page-form input:focus,
+.appointment-page-form select:focus,
+.appointment-page-form textarea:focus {
+    border-color: #0A6438 !important;
+    box-shadow: 0 0 0 3px rgb(10 100 56 / 14%);
+}
+
+/* Keep the minimalist contact form free from focus outline borders. */
+.contact-form input:focus-visible,
+.contact-form textarea:focus-visible {
+    outline: none !important;
+}
+
+.site-footer {
+    background-image: linear-gradient(145deg, #013220 0%, #052E1C 100%);
+}
+
+.site-footer a.rounded-full.bg-slate-800:hover,
+.site-footer a.rounded-full.bg-slate-800:focus-visible {
+    background: #0A6438;
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 639px) {
+    .site-header-icon {
+        width: 2.3rem;
+        height: 2.3rem;
+        font-size: 1rem;
+    }
 }

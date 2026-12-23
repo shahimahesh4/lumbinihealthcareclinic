@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DoctorController;
+use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\AboutController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\ContactController;
@@ -23,9 +24,12 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/about', [AboutController::class, 'index'])->name('about');
 Route::get('/contact', [ContactController::class, 'index'])->name('contact.index');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:10,1')->name('contact.store');
+Route::get('/appointment', [AppointmentController::class, 'create'])->name('appointments.create');
 Route::get('/faqs', [FaqController::class, 'index'])->name('faqs.index');
 Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery.index');
-Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
+Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
+Route::get('/blog/{category}/{slug}', [BlogController::class, 'show'])->name('blog.show');
+Route::get('/blog/{category}', [BlogController::class, 'category'])->name('blog.category');
 
 // Services Routes
 Route::get('/services', [ServiceController::class, 'index'])->name('services.index');

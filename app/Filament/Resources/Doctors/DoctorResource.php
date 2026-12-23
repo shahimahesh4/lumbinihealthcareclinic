@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Doctors;
 use App\Filament\Resources\Doctors\Pages\ManageDoctors;
 use App\Models\Doctor;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -16,21 +17,22 @@ use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
-use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
@@ -75,19 +77,10 @@ class DoctorResource extends Resource
                                     ->required()
                                     ->placeholder('e.g. dr-sushmita-adhikari')
                                     ->unique(ignoreRecord: true),
-                                TextInput::make('title_prefix')
-                                    ->label('Title / Designation Prefix')
-                                    ->placeholder('e.g. Senior Consultant, Prof. Dr.'),
                                 TextInput::make('specialty')
                                     ->label('Clinical Specialty')
                                     ->required()
                                     ->placeholder('e.g. Gynecologist & Obstetrician'),
-                                Select::make('service_id')
-                                    ->label('Primary Clinical Department')
-                                    ->relationship('service', 'title')
-                                    ->searchable()
-                                    ->preload()
-                                    ->nullable(),
                                 TextInput::make('designation')
                                     ->label('Hospital Designation')
                                     ->placeholder('e.g. Head of Department - Obstetrics & Gynecology'),
@@ -145,9 +138,6 @@ class DoctorResource extends Resource
                                 TextInput::make('consultation_fee')
                                     ->label('OPD Consultation Fee')
                                     ->placeholder('e.g. Rs. 600'),
-                                TextInput::make('room_number')
-                                    ->label('OPD Room / Cabin')
-                                    ->placeholder('e.g. OPD Suite 101, 1st Floor'),
                             ]),
 
                         Tab::make('Education & Training')
@@ -162,8 +152,7 @@ class DoctorResource extends Resource
                                             ->required(),
                                         TextInput::make('institution')
                                             ->label('University / Hospital')
-                                            ->placeholder('e.g. Tribhuvan University Teaching Hospital (TUTH)')
-                                            ->required(),
+                                            ->placeholder('e.g. Tribhuvan University Teaching Hospital (TUTH)'),
                                         TextInput::make('year')
                                             ->label('Year of Completion')
                                             ->placeholder('e.g. 2014'),
@@ -189,6 +178,7 @@ class DoctorResource extends Resource
                                     ->directory('doctors')
                                     ->visibility('public')
                                     ->image()
+                                    ->live()
                                     ->previewable()
                                     ->deletable()
                                     ->deleteUploadedFileUsing(fn (string $file): bool => Storage::disk('public')->delete($file))
@@ -203,6 +193,7 @@ class DoctorResource extends Resource
                                     ->directory('doctors/seo')
                                     ->visibility('public')
                                     ->image()
+                                    ->live()
                                     ->previewable()
                                     ->deletable()
                                     ->deleteUploadedFileUsing(fn (string $file): bool => Storage::disk('public')->delete($file))
@@ -245,6 +236,43 @@ class DoctorResource extends Resource
                         Tab::make('SEO & Meta Tags')
                             ->icon('heroicon-o-magnifying-glass')
                             ->components([
+                                Actions::make([
+                                    Action::make('generateSeoMetadata')
+                                        ->label('Generate SEO from doctor profile')
+                                        ->icon('heroicon-o-sparkles')
+                                        ->color('success')
+                                        ->action(function (Get $get, Set $set): void {
+                                            $name = trim((string) $get('name'));
+                                            $specialty = trim((string) $get('specialty'));
+                                            $slug = trim((string) $get('slug')) ?: Str::slug($name);
+                                            $sourceContent = $get('biography') ?: $get('homepage_message') ?: $get('bio');
+                                            $content = trim(preg_replace('/\s+/', ' ', strip_tags((string) $sourceContent)) ?? '');
+
+                                            $titleParts = array_filter([$name, $specialty, 'Lumbini Health Care Center']);
+                                            $metaTitle = Str::limit(implode(' | ', $titleParts), 100, '');
+
+                                            $intro = $name !== ''
+                                                ? "Consult {$name}" . ($specialty !== '' ? ", {$specialty}" : '') . ' at Lumbini Health Care Center, Bhairahawa.'
+                                                : 'Consult a specialist at Lumbini Health Care Center, Bhairahawa.';
+                                            $fallbackDescription = ' Book an appointment for compassionate, personalised healthcare.';
+                                            $metaDescription = Str::limit($intro . ($content !== '' ? ' ' . $content : $fallbackDescription), 255, '');
+
+                                            $keywordParts = array_filter([
+                                                $name,
+                                                $specialty,
+                                                $specialty !== '' ? strtolower($specialty) . ' Bhairahawa' : null,
+                                                'doctor Bhairahawa',
+                                                'Lumbini Health Care Center',
+                                            ]);
+
+                                            $set('meta_title', $metaTitle);
+                                            $set('meta_description', $metaDescription);
+                                            $set('meta_keywords', implode(', ', array_unique($keywordParts)));
+                                            $set('canonical_url', $slug !== '' ? url('/doctors/' . $slug) : url('/doctors'));
+                                        })
+                                        ->successNotificationTitle('SEO metadata generated. You can edit any field below.'),
+                                ])
+                                    ->columnSpanFull(),
                                 TextInput::make('meta_title')
                                     ->label('SEO Meta Title')
                                     ->placeholder('e.g. Dr. Sushmita Adhikari - Senior Gynecologist in Bhairahawa')
@@ -277,6 +305,7 @@ class DoctorResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->poll('5s')
             ->columns([
                 ImageColumn::make('image_url')
                     ->label('Photo')
@@ -312,12 +341,10 @@ class DoctorResource extends Resource
                     ->numeric()
                     ->sortable(),
             ])
-            ->filters([
-                TrashedFilter::make(),
-            ])
+            ->defaultSort('updated_at', 'desc')
             ->recordActions([
                 ActionGroup::make([
-                    EditAction::make()->slideOver(),
+                    EditAction::make()->slideOver()->visible(fn (Doctor $record): bool => ! $record->trashed()),
                     DeleteAction::make()->label('Move to trash')->visible(fn (Doctor $record): bool => ! $record->trashed()),
                     RestoreAction::make()->visible(fn (Doctor $record): bool => $record->trashed()),
                     ForceDeleteAction::make()->label('Delete permanently')->visible(fn (Doctor $record): bool => $record->trashed()),

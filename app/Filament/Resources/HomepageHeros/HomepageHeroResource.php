@@ -90,7 +90,7 @@ class HomepageHeroResource extends Resource
                         ->icon('heroicon-o-building-office-2')
                         ->components([
                             TextInput::make('about_eyebrow')->label('Section label')->default('- ABOUT US -')->required(),
-                            TextInput::make('about_title')->label('Section heading')->default('We Give You The Perfect Care You Deserve')->required()->columnSpanFull(),
+                            TextInput::make('about_title')->label('Section heading')->default('About Lumbini Health Care Center')->required()->columnSpanFull(),
                             Textarea::make('about_description')
                                 ->label('Section description')
                                 ->rows(4)
@@ -130,7 +130,7 @@ class HomepageHeroResource extends Resource
             ImageColumn::make('image_path')->label('Image')->disk('public')->width(80)->height(80),
             TextColumn::make('title_prefix')->label('Heading')->formatStateUsing(fn (HomepageHero $record): string => trim("{$record->title_prefix} {$record->title_highlight} {$record->title_suffix}"))->weight('bold'),
             TextColumn::make('updated_at')->label('Last updated')->dateTime()->sortable(),
-        ])->recordActions([
+        ])->defaultSort('updated_at', 'desc')->recordActions([
             EditAction::make(),
             DeleteAction::make(),
         ])->headerActions([

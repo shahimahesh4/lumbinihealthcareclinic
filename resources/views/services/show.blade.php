@@ -81,12 +81,12 @@
 
 @section('content')
 <!-- ============================================================ -->
-<!-- 1. BREADCRUMB / HERO BANNER (Deep Slate #172431)             -->
+<!-- 1. BREADCRUMB / HERO BANNER (Deep Slate #013220)             -->
 <!-- ============================================================ -->
-<section class="relative bg-[#172431] text-white py-16 sm:py-20 overflow-hidden border-b border-slate-800">
+<section class="relative bg-[#013220] text-white py-16 sm:py-20 overflow-hidden border-b border-slate-800">
     <img src="{{ $service->slug === 'gynecology-obstetrics' ? asset('images/gynecology-header.png') : asset('images/page-header.png') }}" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover object-center">
-    <div class="absolute inset-0 bg-[#172431]/85"></div>
-    <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#b10303]/10 blur-3xl pointer-events-none"></div>
+    <div class="absolute inset-0 bg-[#013220]/85"></div>
+    <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#0A6438]/10 blur-3xl pointer-events-none"></div>
     <div class="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-rose-500/10 blur-3xl pointer-events-none"></div>
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -130,7 +130,7 @@
                          class="w-full h-80 sm:h-96 md:h-[450px] object-cover">
                     
                     <div class="absolute bottom-4 left-5 bg-white/95 backdrop-blur-md px-4 py-2 rounded-xl shadow-md flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-lg bg-[#b10303] text-white flex items-center justify-center text-lg">
+                        <div class="w-10 h-10 rounded-lg bg-[#0A6438] text-white flex items-center justify-center text-lg">
                             @if (str_contains($service->icon, 'heart'))
                                 <i class="fa-solid fa-heart-pulse"></i>
                             @elseif (str_contains($service->icon, 'stethoscope'))
@@ -146,7 +146,7 @@
                             @endif
                         </div>
                         <div>
-                            <span class="text-xs font-bold text-[#223645] block">{{ $service->title }}</span>
+                            <span class="text-xs font-bold text-[#013220] block">{{ $service->title }}</span>
                             <span class="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">Specialized Care</span>
                         </div>
                     </div>
@@ -155,10 +155,10 @@
                 <!-- 2. In-Depth Clinical Description -->
                 <div class="bg-white rounded-2xl p-6 sm:p-10 border border-slate-200/90 shadow-sm space-y-5">
                     <div class="border-b border-slate-100 pb-4">
-                        <span class="text-[#b10303] text-xs font-bold uppercase tracking-widest block mb-1">
+                        <span class="text-[#C9A227] text-xs font-bold uppercase tracking-widest block mb-1">
                             - DEPARTMENT OVERVIEW -
                         </span>
-                        <h2 class="text-2xl sm:text-3xl font-['Prata',serif] text-[#223645]">
+                        <h2 class="text-2xl sm:text-3xl font-['Prata',serif] text-[#013220]">
                             Comprehensive Clinical Scope & Excellence
                         </h2>
                     </div>
@@ -180,10 +180,10 @@
                 @if (!empty($service->features) && is_array($service->features))
                     <div class="bg-white rounded-2xl p-6 sm:p-10 border border-slate-200/90 shadow-sm space-y-6">
                         <div class="border-b border-slate-100 pb-4">
-                            <span class="text-[#b10303] text-xs font-bold uppercase tracking-widest block mb-1">
+                            <span class="text-[#C9A227] text-xs font-bold uppercase tracking-widest block mb-1">
                                 - MEDICAL SCOPE -
                             </span>
-                            <h2 class="text-2xl sm:text-3xl font-['Prata',serif] text-[#223645]">
+                            <h2 class="text-2xl sm:text-3xl font-['Prata',serif] text-[#013220]">
                                 Key Clinical Procedures & Diagnostics Covered
                             </h2>
                         </div>
@@ -191,10 +191,10 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             @foreach ($service->features as $feature)
                                 <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100 hover:border-rose-200 transition">
-                                    <div class="w-6 h-6 rounded-full bg-rose-50 text-[#b10303] flex items-center justify-center text-xs shrink-0 mt-0.5">
+                                    <div class="w-6 h-6 rounded-full bg-rose-50 text-[#C9A227] flex items-center justify-center text-xs shrink-0 mt-0.5">
                                         <i class="fa-solid fa-check"></i>
                                     </div>
-                                    <span class="text-sm sm:text-base font-semibold text-[#223645]">
+                                    <span class="text-sm sm:text-base font-semibold text-[#013220]">
                                         {{ $feature }}
                                     </span>
                                 </div>
@@ -231,10 +231,10 @@
                 @if (!empty($service->faqs) && is_array($service->faqs))
                     <div class="bg-white rounded-2xl p-6 sm:p-10 border border-slate-200/90 shadow-sm space-y-6" x-data="{ openFaq: null }">
                         <div class="border-b border-slate-100 pb-4">
-                            <span class="text-[#b10303] text-xs font-bold uppercase tracking-widest block mb-1">
+                            <span class="text-[#C9A227] text-xs font-bold uppercase tracking-widest block mb-1">
                                 - QUESTIONS & ANSWERS -
                             </span>
-                            <h2 class="text-2xl sm:text-3xl font-['Prata',serif] text-[#223645]">
+                            <h2 class="text-2xl sm:text-3xl font-['Prata',serif] text-[#013220]">
                                 Frequently Asked Questions
                             </h2>
                         </div>
@@ -244,15 +244,15 @@
                                 <div class="border border-slate-200 rounded-xl overflow-hidden transition">
                                     <button type="button" 
                                             @click="openFaq = (openFaq === {{ $index }} ? null : {{ $index }})"
-                                            class="w-full text-left p-4.5 bg-slate-50/70 hover:bg-slate-100/70 flex items-center justify-between gap-4 transition font-bold text-base sm:text-lg font-['Prata',serif] text-[#223645] cursor-pointer">
+                                            class="w-full text-left p-4.5 bg-slate-50/70 hover:bg-slate-100/70 flex items-center justify-between gap-4 transition font-bold text-base sm:text-lg font-['Prata',serif] text-[#013220] cursor-pointer">
                                         <span>{{ $faq['question'] ?? '' }}</span>
-                                        <i class="fa-solid text-xs text-[#b10303] transition-transform duration-200"
+                                        <i class="fa-solid text-xs text-[#C9A227] transition-transform duration-200"
                                            :class="openFaq === {{ $index }} ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
                                     </button>
                                     
                                     <div x-show="openFaq === {{ $index }}" 
                                          x-collapse
-                                         class="p-4.5 bg-white border-t border-slate-100 text-sm sm:text-base text-[#647589] leading-relaxed">
+                                         class="p-4.5 bg-white border-t border-slate-100 text-sm sm:text-base text-[#527163] leading-relaxed">
                                         {{ $faq['answer'] ?? '' }}
                                     </div>
                                 </div>
@@ -262,13 +262,13 @@
                 @endif
 
                 <!-- 6. Bottom Direct Doctors Callout -->
-                <div class="bg-gradient-to-r from-[#223645] to-[#172431] rounded-2xl p-6 sm:p-8 text-white flex flex-col sm:flex-row items-center justify-between gap-6 shadow-md">
+                <div class="bg-gradient-to-r from-[#013220] to-[#013220] rounded-2xl p-6 sm:p-8 text-white flex flex-col sm:flex-row items-center justify-between gap-6 shadow-md">
                     <div class="space-y-1.5 text-center sm:text-left">
-                        <span class="text-[#b10303] text-xs font-bold uppercase tracking-widest">Consult A Specialist</span>
+                        <span class="text-[#C9A227] text-xs font-bold uppercase tracking-widest">Consult A Specialist</span>
                         <h3 class="text-xl sm:text-2xl font-['Prata',serif]">Need Personal Medical Advice?</h3>
                         <p class="text-sm sm:text-base text-slate-300">Our senior physicians and gynecologists are available for daily consultations.</p>
                     </div>
-                    <a href="#appointment" class="px-6 py-3 rounded-full bg-[#b10303] hover:bg-[#c91845] text-white text-xs sm:text-sm font-bold uppercase tracking-wider transition shrink-0 shadow-md">
+                    <a href="{{ route('appointments.create') }}" class="px-6 py-3 rounded-full bg-[#0A6438] hover:bg-[#013220] text-white text-xs sm:text-sm font-bold uppercase tracking-wider transition shrink-0 shadow-md">
                         Book Slot Now &rarr;
                     </a>
                 </div>
@@ -280,9 +280,9 @@
                 
                 <!-- 1. All Medical Departments Nav Widget -->
                 <div class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm space-y-4">
-                    <h3 class="font-['Prata',serif] font-bold text-lg sm:text-xl text-[#223645] pb-3 border-b border-slate-100 flex items-center justify-between">
+                    <h3 class="font-['Prata',serif] font-bold text-lg sm:text-xl text-[#013220] pb-3 border-b border-slate-100 flex items-center justify-between">
                         <span>Clinical Departments</span>
-                        <i class="fa-solid fa-hospital text-xs text-[#b10303]"></i>
+                        <i class="fa-solid fa-hospital text-xs text-[#C9A227]"></i>
                     </h3>
 
                     <ul class="space-y-1.5 text-sm font-semibold">
@@ -292,7 +292,7 @@
                             @endphp
                             <li>
                                 <a href="{{ route('services.show', $otherService->slug) }}" 
-                                   class="flex items-center justify-between p-3 rounded-xl transition {{ $isActive ? 'bg-[#b10303] text-white shadow-md' : 'bg-slate-50 text-slate-700 hover:bg-rose-50 hover:text-[#b10303]' }}">
+                                   class="flex items-center justify-between p-3 rounded-xl transition {{ $isActive ? 'bg-[#0A6438] text-white shadow-md' : 'bg-slate-50 text-slate-700 hover:bg-emerald-50 hover:text-[#0A6438]' }}">
                                     <span class="flex items-center gap-2.5 truncate">
                                         <i class="fa-solid {{ $isActive ? 'fa-circle-check text-white' : 'fa-circle-chevron-right text-slate-400' }} text-[11px]"></i>
                                         <span class="truncate">{{ $otherService->title }}</span>
@@ -305,7 +305,7 @@
                 </div>
 
                 <!-- 2. Emergency Hotline Card -->
-                <div class="rounded-2xl p-6 bg-gradient-to-br from-[#b10303] to-[#c91845] text-white shadow-lg space-y-4 relative overflow-hidden">
+                <div class="rounded-2xl p-6 bg-gradient-to-br from-[#0A6438] to-[#013220] text-white shadow-lg space-y-4 relative overflow-hidden">
                     <div class="absolute -right-6 -bottom-6 text-white/10 text-8xl pointer-events-none">
                         <i class="fa-solid fa-truck-medical"></i>
                     </div>
@@ -321,7 +321,7 @@
                     </div>
 
                     <div class="relative z-10 pt-2">
-                        <a href="tel:+977071591486" class="w-full py-3 px-4 rounded-xl bg-white text-[#b10303] hover:bg-slate-100 transition font-bold text-sm flex items-center justify-center gap-2 shadow-sm">
+                        <a href="tel:+977071591486" class="w-full py-3 px-4 rounded-xl bg-white text-[#C9A227] hover:bg-slate-100 transition font-bold text-sm flex items-center justify-center gap-2 shadow-sm">
                             <i class="fa-solid fa-phone text-xs"></i>
                             <span>+977-071-591486</span>
                         </a>
@@ -330,19 +330,19 @@
 
                 <!-- 3. Working Hours & Location Widget -->
                 <div class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm space-y-4 text-sm">
-                    <h3 class="font-['Prata',serif] font-bold text-lg text-[#223645] pb-3 border-b border-slate-100 flex items-center justify-between">
+                    <h3 class="font-['Prata',serif] font-bold text-lg text-[#013220] pb-3 border-b border-slate-100 flex items-center justify-between">
                         <span>Clinic Hours</span>
-                        <i class="fa-regular fa-clock text-xs text-[#b10303]"></i>
+                        <i class="fa-regular fa-clock text-xs text-[#C9A227]"></i>
                     </h3>
 
                     <div class="space-y-2.5 text-slate-600">
                         <div class="flex justify-between pb-2 border-b border-slate-100">
                             <span>Monday - Saturday:</span>
-                            <strong class="text-[#223645]">7:00 AM - 8:00 PM</strong>
+                            <strong class="text-[#013220]">7:00 AM - 8:00 PM</strong>
                         </div>
                         <div class="flex justify-between pb-2 border-b border-slate-100">
                             <span>Sunday OPD:</span>
-                            <strong class="text-[#223645]">8:00 AM - 5:00 PM</strong>
+                            <strong class="text-[#013220]">8:00 AM - 5:00 PM</strong>
                         </div>
                         <div class="flex justify-between text-rose-600 font-bold">
                             <span>Emergency & Pharmacy:</span>
@@ -351,22 +351,9 @@
                     </div>
 
                     <div class="pt-3 border-t border-slate-100 flex items-start gap-2.5 text-slate-500 text-xs sm:text-sm">
-                        <i class="fa-solid fa-location-dot text-[#b10303] mt-0.5"></i>
+                        <i class="fa-solid fa-location-dot text-[#C9A227] mt-0.5"></i>
                         <span>Mayadevi-8, Motkolwa, Lumbini Road, Bhairahawa, Rupandehi, Nepal</span>
                     </div>
-                </div>
-
-                <!-- 4. Quick Appointment Widget in Sidebar -->
-                <div id="appointment" class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm space-y-4">
-                    <div class="border-b border-slate-100 pb-3">
-                        <span class="text-[#b10303] text-xs font-bold uppercase tracking-widest block">Direct Slot</span>
-                        <h3 class="font-['Prata',serif] font-bold text-lg sm:text-xl text-[#223645]">
-                            Book For {{ $service->title }}
-                        </h3>
-                    </div>
-
-                    <!-- Embedded Livewire Appointment Booking with preselected service -->
-                    <livewire:appointment-booking :service-id="$service->id" />
                 </div>
 
             </aside>

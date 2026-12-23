@@ -11,6 +11,8 @@ use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -46,6 +48,7 @@ class SiteSettingResource extends Resource
                         TextInput::make('logo_height')->label('Logo height')->numeric()->suffix('px')->minValue(24)->maxValue(160)->default(52)->required(),
                         TextInput::make('header_notice')->label('Top-bar notice')->default('Need Help: Provide comprehensive quality care and support services.')->required()->columnSpanFull(),
                         TextInput::make('phone')->label('Phone number')->default('+977-071-591486')->required(),
+                        TextInput::make('alternate_phone')->label('Alternate phone number')->tel()->helperText('Optional. It appears beside the main phone number in the website header.'),
                         TextInput::make('email')->label('Email')->email()->default('info@lumbinihealthcare.com')->required(),
                         TextInput::make('location')->label('Location')->default('Mayadevi-8, Motkolwa, Lumbini Road, Bhairahawa')->required()->columnSpanFull(),
                         Textarea::make('google_map_embed_url')
@@ -55,8 +58,49 @@ class SiteSettingResource extends Resource
                             ->helperText('In Google Maps, choose Share → Embed a map and paste only the iframe src URL here.')
                             ->columnSpanFull(),
                         TextInput::make('appointment_text')->label('Appointment button text')->default('Get Appointment')->required(),
-                        TextInput::make('appointment_link')->label('Appointment button link')->default('#appointment')->required(),
+                        TextInput::make('appointment_link')->label('Appointment button link')->default('/appointment')->required(),
+                        Toggle::make('show_testimonials_on_homepage')
+                            ->label('Show testimonials on homepage')
+                            ->default(true)
+                            ->helperText('Turn off to hide the complete patient testimonials section from the public homepage.'),
                     ]),
+                ]),
+                Tab::make('Global')->icon('heroicon-o-globe-alt')->components([
+                    Repeater::make('homepage_statistics')
+                        ->label('Global website statistics')
+                        ->helperText('Manage the value, label, and related icon for the green statistics bar from this central setting. These changes appear on the public website immediately after saving.')
+                        ->default([
+                            ['value' => '25k+', 'label' => 'Happy Patients', 'icon' => 'hospital-user'],
+                            ['value' => '920+', 'label' => 'Safe Deliveries', 'icon' => 'heart'],
+                            ['value' => '850+', 'label' => 'Emergency Care', 'icon' => 'stethoscope'],
+                            ['value' => '620+', 'label' => 'Specialist Staff', 'icon' => 'user-doctor'],
+                        ])
+                        ->schema([
+                            TextInput::make('value')->label('Number / value')->required()->maxLength(30)->placeholder('e.g. 3,215 or 25k+'),
+                            TextInput::make('label')->label('Label')->required()->maxLength(80)->placeholder('e.g. Happy patients'),
+                            Select::make('icon')
+                                ->label('Related icon')
+                                ->options([
+                                    'hospital-user' => 'Patient care',
+                                    'user-doctor' => 'Specialist doctor',
+                                    'heart-pulse' => 'Heart health',
+                                    'stethoscope' => 'Clinical care',
+                                    'hospital' => 'Hospital / clinic',
+                                    'bed-pulse' => 'Hospital room',
+                                    'baby' => 'Maternity care',
+                                    'microscope' => 'Diagnostic lab',
+                                    'shield-heart' => 'Safe care',
+                                    'thumbs-up' => 'Patient satisfaction',
+                                ])
+                                ->searchable()
+                                ->required()
+                                ->helperText('Select the icon that best represents this statistic.'),
+                        ])
+                        ->columns(3)
+                        ->minItems(1)
+                        ->maxItems(4)
+                        ->addActionLabel('Add statistic')
+                        ->columnSpanFull(),
                 ]),
                 Tab::make('Footer')->icon('heroicon-o-rectangle-stack')->components([
                     TextInput::make('footer_business_name')->label('Footer business name')->default('Lumbini Health Care Clinic')->required(),

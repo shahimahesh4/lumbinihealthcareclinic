@@ -9,7 +9,7 @@
     @endphp
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#b10303">
+    <meta name="theme-color" content="#0A6438">
     <meta name="color-scheme" content="light">
     <meta name="format-detection" content="telephone=no">
     <meta name="robots" content="index, follow">
@@ -66,26 +66,25 @@
         searchQuery: '',
         bagOpen: false,
         videoOpen: false,
-        activeDoctor: null,
         activeService: null,
         activeTestimonial: 0,
         activeFaq: null,
         showBackToTop: false,
         testimonials: @js($testimonials),
         services: @js($services),
-        doctors: @js($doctors),
+        doctors: @js($doctors->map(fn ($doctor) => array_merge($doctor->toArray(), ['image_url' => $doctor->profile_image_url]))->values()),
         blogPosts: @js($blogPosts)
     }"
     @scroll.window="showBackToTop = (window.pageYOffset > 400)"
-    class="bg-white text-[#223645] font-['Karla',sans-serif] antialiased selection:bg-[#b10303] selection:text-white">
+    class="bg-white text-[#013220] font-['Karla',sans-serif] antialiased selection:bg-[#0A6438] selection:text-white">
     @if ($siteSetting?->google_tag_manager_id)
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ $siteSetting->google_tag_manager_id }}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     @endif
 
     <!-- ============================================================ -->
-    <!-- 1. TOP BAR HEADER (Solid Crimson #b10303 matching Brivona)   -->
+    <!-- 1. TOP BAR HEADER (Solid Crimson #0A6438 matching Brivona)   -->
     <!-- ============================================================ -->
-    <div class="bg-[#b10303] text-white text-xs py-2 px-4 relative z-40">
+    <div class="site-topbar bg-[#0A6438] text-white text-xs py-2 px-4 relative z-40">
         <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center font-medium">
             <div class="flex items-center gap-3">
                 <span class="opacity-90 flex items-center gap-1.5">
@@ -98,6 +97,13 @@
                     <i class="fa-solid fa-phone text-xs opacity-90"></i>
                     <span>{{ $siteSetting?->phone ?? '+977-071-591486' }}</span>
                 </a>
+                @if ($siteSetting?->alternate_phone)
+                    <span class="opacity-40 hidden sm:inline">|</span>
+                    <a href="tel:{{ preg_replace('/\s+/', '', $siteSetting->alternate_phone) }}" class="hidden sm:flex items-center gap-1.5 hover:underline transition" aria-label="Alternate phone number">
+                        <i class="fa-solid fa-phone text-xs opacity-90"></i>
+                        <span>{{ $siteSetting->alternate_phone }}</span>
+                    </a>
+                @endif
                 <span class="opacity-40">|</span>
                 <a href="mailto:{{ $siteSetting?->email ?? 'info@lumbinihealthcare.com' }}" class="hidden sm:flex items-center gap-1.5 hover:underline transition">
                     <i class="fa-solid fa-envelope text-xs opacity-90"></i>
@@ -129,38 +135,34 @@
     <!-- ============================================================ -->
     <!-- 2. MAIN NAVIGATION HEADER                                    -->
     <!-- ============================================================ -->
-    <header class="sticky top-0 z-40 bg-white shadow-sm border-b border-slate-100 transition">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+    <header class="site-header sticky top-0 z-40 bg-white shadow-sm border-b border-slate-100 transition">
+        <div class="site-header-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
             <!-- Brand Logo with Official LHC Emblem -->
             <a href="{{ route('home') }}" class="flex items-center gap-3 group">
-                <div class="flex items-center justify-center overflow-hidden py-[5px] group-hover:scale-105 transition" style="width: {{ $siteSetting?->logo_width ?? 52 }}px; height: {{ $siteSetting?->logo_height ?? 52 }}px;">
+                <div class="site-logo flex items-center justify-center overflow-hidden py-[5px] group-hover:scale-105 transition" style="width: {{ $siteSetting?->logo_width ?? 52 }}px; height: {{ $siteSetting?->logo_height ?? 52 }}px;">
                     <img src="{{ $siteSetting?->logo_url ?? asset('images/logo.jpg') }}" alt="{{ $siteSetting?->logo_alt ?? 'Lumbini Health Care Clinic logo' }}" class="w-full h-full object-contain">
                 </div>
             </a>
 
             <!-- Navigation Links (Desktop) -->
-            <nav class="hidden lg:flex items-center gap-8 text-sm font-semibold text-[#223645]">
+            <nav class="site-nav hidden lg:flex items-center text-[#013220]">
                 @foreach ($headerMenuItems as $item)
-                    <a href="{{ $item->url }}" @if($item->open_in_new_tab) target="_blank" rel="noopener noreferrer" @endif class="hover:text-[#b10303] transition py-2">{{ $item->label }}</a>
+                    <a href="{{ $item->url }}" @if($item->open_in_new_tab) target="_blank" rel="noopener noreferrer" @endif class="site-nav-link hover:text-[#0A6438] transition py-2">{{ $item->label }}</a>
                 @endforeach
             </nav>
 
-            <!-- Action Controls: Bag, Search, Appointment CTA, Hamburger -->
-            <div class="flex items-center gap-3 sm:gap-4">
-                <button type="button" @click="bagOpen = true" class="relative text-slate-700 hover:text-[#b10303] transition p-2 cursor-pointer" title="Quick Clinic Overview">
-                    <i class="fa-solid fa-bag-shopping text-base"></i>
-                    <span class="absolute top-0 right-0 w-4 h-4 bg-[#b10303] text-white text-[10px] font-bold rounded-full flex items-center justify-center">3</span>
+            <!-- Action Controls: Search, Appointment CTA, Hamburger -->
+            <div class="site-header-actions flex items-center">
+                <button type="button" @click="searchOpen = true" class="site-header-icon text-[#C9A227] hover:text-[#013220] transition cursor-pointer" title="Search Clinic Information">
+                    <i class="fa-solid fa-magnifying-glass"></i>
                 </button>
-                <button type="button" @click="searchOpen = true" class="text-[#b10303] hover:text-[#c91845] transition p-2 cursor-pointer" title="Search Clinic Information">
-                    <i class="fa-solid fa-magnifying-glass text-base"></i>
-                </button>
-                <a href="{{ $siteSetting?->appointment_link ?? '#contact' }}" class="hidden sm:inline-flex px-7 py-3 rounded-full bg-[#223645] hover:bg-[#b10303] text-white text-xs font-bold uppercase tracking-wider transition duration-300 shadow-md active:scale-95">
+                <a href="{{ route('appointments.create') }}" class="site-appointment-button hidden sm:inline-flex px-7 py-3 rounded-full bg-[#013220] hover:bg-[#013220] text-white text-xs font-bold uppercase tracking-wider transition duration-300 shadow-md active:scale-95">
                     {{ $siteSetting?->appointment_text ?? 'Get Appointment' }}
                 </a>
 
                 <!-- Mobile Hamburger Button -->
-                <button type="button" @click="mobileMenuOpen = true" class="lg:hidden p-2 text-slate-700 hover:text-[#b10303] focus:outline-none transition cursor-pointer" aria-label="Open mobile navigation">
-                    <i class="fa-solid fa-bars text-xl"></i>
+                <button type="button" @click="mobileMenuOpen = true" class="site-header-icon site-mobile-menu-toggle text-slate-700 hover:text-[#0A6438] focus:outline-none transition cursor-pointer" aria-label="Open mobile navigation">
+                    <i class="fa-solid fa-bars"></i>
                 </button>
             </div>
         </div>
@@ -190,7 +192,7 @@
 
         .heroSlider .swiper-button-prev:hover::after,
         .heroSlider .swiper-button-next:hover::after {
-            color: #b10303 !important;
+            color: #0A6438 !important;
         }
     </style>
 
@@ -208,7 +210,7 @@
                             <img src="{{ $slide->image_url }}" alt="{{ $slide->mobile_title ?: ($slide->title ?? 'Lumbini Health Care') }}" loading="{{ $loop->first ? 'eager' : 'lazy' }}" decoding="async" @if($loop->first) fetchpriority="high" @endif>
                         </picture>
                         <!-- Gradient overlay -->
-                        <div class="absolute inset-0 bg-gradient-to-r from-[#223645]/80 via-[#223645]/40 to-transparent"></div>
+                        <div class="absolute inset-0 bg-gradient-to-r from-[#013220]/80 via-[#013220]/40 to-transparent"></div>
 
                         <!-- Content -->
                         <div class="absolute inset-0 z-10 flex items-center">
@@ -235,12 +237,12 @@
                                     @if($slide->button_text)
                                     <div class="flex flex-wrap items-center gap-5 pt-2 slide-cta" style="opacity:0; transform:translateY(30px);">
                                         <a href="{{ $slide->button_link ?? '#contact' }}"
-                                           class="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-[#b10303] hover:bg-[#c91845] text-white text-sm font-bold uppercase tracking-wider transition duration-300 shadow-lg shadow-[#b10303]/30 hover:shadow-xl hover:shadow-[#b10303]/40 active:scale-95">
+                                           class="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-[#0A6438] hover:bg-[#013220] text-white text-sm font-bold uppercase tracking-wider transition duration-300 shadow-lg shadow-[#0A6438]/30 hover:shadow-xl hover:shadow-[#0A6438]/40 active:scale-95">
                                             <span>{{ $slide->button_text }}</span>
                                             <i class="fa-solid fa-arrow-right text-xs"></i>
                                         </a>
                                         <button type="button" @click="videoOpen = true" class="flex items-center gap-3 group cursor-pointer focus:outline-none">
-                                            <span class="w-14 h-14 rounded-full bg-white/20 backdrop-blur-sm text-white flex items-center justify-center text-sm shadow-lg group-hover:bg-white group-hover:text-[#b10303] transition duration-300">
+                                            <span class="w-14 h-14 rounded-full bg-white/20 backdrop-blur-sm text-white flex items-center justify-center text-sm shadow-lg group-hover:bg-white group-hover:text-[#0A6438] transition duration-300">
                                                 <i class="fa-solid fa-play ml-0.5"></i>
                                             </span>
                                             <span class="text-sm font-bold uppercase tracking-wider text-white group-hover:text-white/80 transition hidden sm:inline">
@@ -259,7 +261,7 @@
                 <div class="swiper-slide">
                     <div class="hero-banner relative overflow-hidden">
                         <img src="{{ asset('images/slider_user.jpg') }}" alt="Lumbini Health Care Center" class="block w-full h-auto" decoding="async" fetchpriority="high">
-                        <div class="absolute inset-0 bg-gradient-to-r from-[#223645]/80 via-[#223645]/40 to-transparent"></div>
+                        <div class="absolute inset-0 bg-gradient-to-r from-[#013220]/80 via-[#013220]/40 to-transparent"></div>
                         <div class="absolute inset-0 z-10 flex items-center">
                             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
                                 <div class="max-w-2xl space-y-6">
@@ -267,10 +269,10 @@
                                         Welcome to Lumbini Health Care
                                     </p>
                                     <h1 class="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-['Prata',serif] text-white leading-[1.1]">
-                                        Best Health Care <br><span class="text-[#b10303]">Clinic In Bhairahawa</span>
+                                        Best Health Care <br><span class="text-[#C9A227]">Clinic In Bhairahawa</span>
                                     </h1>
                                     <div class="flex flex-wrap items-center gap-5 pt-2">
-                                        <a href="#contact" class="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-[#b10303] hover:bg-[#c91845] text-white text-sm font-bold uppercase tracking-wider transition duration-300 shadow-lg shadow-[#b10303]/30">
+                                        <a href="#contact" class="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-[#0A6438] hover:bg-[#013220] text-white text-sm font-bold uppercase tracking-wider transition duration-300 shadow-lg shadow-[#0A6438]/30">
                                             <span>Book Appointment</span>
                                             <i class="fa-solid fa-arrow-right text-xs"></i>
                                         </a>
@@ -288,7 +290,7 @@
             <div class="swiper-button-prev !bg-transparent after:!text-white after:!text-sm !left-4 md:!left-8"></div>
             <div class="swiper-button-next !bg-transparent after:!text-white after:!text-sm !right-4 md:!right-8"></div>
 
-            <div class="swiper-pagination !bottom-6 [&_.swiper-pagination-bullet]:!w-3 [&_.swiper-pagination-bullet]:!h-3 [&_.swiper-pagination-bullet]:!bg-white/50 [&_.swiper-pagination-bullet]:!opacity-100 [&_.swiper-pagination-bullet-active]:!bg-[#b10303] [&_.swiper-pagination-bullet-active]:!w-8 [&_.swiper-pagination-bullet-active]:!rounded-full"></div>
+            <div class="swiper-pagination !bottom-6 [&_.swiper-pagination-bullet]:!w-3 [&_.swiper-pagination-bullet]:!h-3 [&_.swiper-pagination-bullet]:!bg-white/50 [&_.swiper-pagination-bullet]:!opacity-100 [&_.swiper-pagination-bullet-active]:!bg-[#0A6438] [&_.swiper-pagination-bullet-active]:!w-8 [&_.swiper-pagination-bullet-active]:!rounded-full"></div>
             @endif
         </div>
     </section>
@@ -329,8 +331,8 @@
                                 <img src="{{ asset('images/logo.jpg') }}" alt="LHC Logo" class="w-full h-full object-contain">
                             </div>
                             <div>
-                                <span class="text-lg font-['Prata',serif] font-bold text-[#223645] block leading-tight">Lumbini Health</span>
-                                <span class="text-[9px] uppercase tracking-wider text-[#647589] font-bold">Care Clinic</span>
+                                <span class="text-lg font-['Prata',serif] font-bold text-[#013220] block leading-tight">Lumbini Health</span>
+                                <span class="text-[9px] uppercase tracking-wider text-[#527163] font-bold">Care Clinic</span>
                             </div>
                         </div>
                         <button type="button" @click="mobileMenuOpen = false" class="p-2 text-slate-400 hover:text-slate-700 rounded-lg">
@@ -341,21 +343,18 @@
                     <!-- Drawer Nav Links -->
                     <nav class="py-6 space-y-4">
                         @foreach ($headerMenuItems as $item)
-                            <a href="{{ $item->url }}" @if($item->open_in_new_tab) target="_blank" rel="noopener noreferrer" @endif @click="mobileMenuOpen = false" class="block text-sm font-semibold text-[#223645] hover:text-[#b10303] transition py-1">{{ $item->label }}</a>
+                            <a href="{{ $item->url }}" @if($item->open_in_new_tab) target="_blank" rel="noopener noreferrer" @endif @click="mobileMenuOpen = false" class="block text-sm font-semibold text-[#013220] hover:text-[#0A6438] transition py-1">{{ $item->label }}</a>
                         @endforeach
-                        <a href="/stnapanel" class="block text-sm font-semibold text-[#b10303] hover:underline pt-2 border-t border-slate-100">
-                            <i class="fa-solid fa-lock text-xs mr-1"></i> Admin Portal
-                        </a>
                     </nav>
                 </div>
 
                 <!-- Drawer Footer CTAs -->
                 <div class="pt-6 border-t border-slate-100 space-y-4">
-                    <a href="#contact" @click="mobileMenuOpen = false" class="w-full py-3.5 px-6 rounded-full bg-[#b10303] hover:bg-[#c91845] text-white text-xs font-bold uppercase tracking-wider text-center block shadow-md">
+                    <a href="#contact" @click="mobileMenuOpen = false" class="w-full py-3.5 px-6 rounded-full bg-[#0A6438] hover:bg-[#013220] text-white text-xs font-bold uppercase tracking-wider text-center block shadow-md">
                         Book Appointment Now
                     </a>
                     <a href="tel:+977071591486" class="w-full py-3 px-6 rounded-full border border-slate-200 text-slate-700 text-xs font-bold uppercase tracking-wider text-center flex items-center justify-center gap-2 hover:bg-slate-50">
-                        <i class="fa-solid fa-phone text-[#b10303]"></i>
+                        <i class="fa-solid fa-phone text-[#C9A227]"></i>
                         <span>Call +977-071-591486</span>
                     </a>
                 </div>
@@ -382,7 +381,7 @@
 
         <div class="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-10" @click.away="searchOpen = false">
             <div class="p-4 border-b border-slate-100 flex items-center gap-3">
-                <i class="fa-solid fa-magnifying-glass text-[#b10303] text-lg ml-2"></i>
+                <i class="fa-solid fa-magnifying-glass text-[#C9A227] text-lg ml-2"></i>
                 <input type="text" x-model="searchQuery" placeholder="Search medical services, doctors, or health topics..."
                        class="w-full py-2 px-2 text-slate-800 placeholder-slate-400 focus:outline-none text-base font-medium"
                        autofocus>
@@ -396,10 +395,10 @@
                 <div x-show="!searchQuery.trim()">
                     <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Popular Searches</h5>
                     <div class="flex flex-wrap gap-2">
-                        <button type="button" @click="searchQuery = 'Gynecology'" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-rose-50 hover:text-[#b10303] text-xs font-medium text-slate-700 transition">Gynecology & Maternity</button>
-                        <button type="button" @click="searchQuery = 'Ultrasound'" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-rose-50 hover:text-[#b10303] text-xs font-medium text-slate-700 transition">Color Ultrasound USG</button>
-                        <button type="button" @click="searchQuery = 'Pediatric'" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-rose-50 hover:text-[#b10303] text-xs font-medium text-slate-700 transition">Pediatric Vaccines</button>
-                        <button type="button" @click="searchQuery = 'Emergency'" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-rose-50 hover:text-[#b10303] text-xs font-medium text-slate-700 transition">24/7 Pharmacy & First Aid</button>
+                        <button type="button" @click="searchQuery = 'Gynecology'" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-[#0A6438] text-xs font-medium text-slate-700 transition">Gynecology & Maternity</button>
+                        <button type="button" @click="searchQuery = 'Ultrasound'" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-[#0A6438] text-xs font-medium text-slate-700 transition">Color Ultrasound USG</button>
+                        <button type="button" @click="searchQuery = 'Pediatric'" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-[#0A6438] text-xs font-medium text-slate-700 transition">Pediatric Vaccines</button>
+                        <button type="button" @click="searchQuery = 'Emergency'" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-[#0A6438] text-xs font-medium text-slate-700 transition">24/7 Pharmacy & First Aid</button>
                     </div>
                 </div>
 
@@ -408,29 +407,28 @@
                     <div class="space-y-2">
                         <!-- Filtered Services -->
                         <template x-for="service in services.filter(s => s.title.toLowerCase().includes(searchQuery.toLowerCase()) || s.short_description.toLowerCase().includes(searchQuery.toLowerCase()))" :key="service.id">
-                            <div class="p-3 rounded-xl border border-slate-100 hover:border-rose-200 hover:bg-rose-50/40 transition flex items-center justify-between cursor-pointer"
+                            <div class="p-3 rounded-xl border border-slate-100 hover:border-rose-200 hover:bg-emerald-50/40 transition flex items-center justify-between cursor-pointer"
                                  @click="searchOpen = false; activeService = service;">
                                 <div>
-                                    <h6 class="font-bold text-sm text-[#223645]" x-text="service.title"></h6>
+                                    <h6 class="font-bold text-sm text-[#013220]" x-text="service.title"></h6>
                                     <p class="text-xs text-slate-500 line-clamp-1" x-text="service.short_description"></p>
                                 </div>
-                                <span class="text-xs font-bold text-[#b10303]">View Service &rarr;</span>
+                                <span class="text-xs font-bold text-[#C9A227]">View Service &rarr;</span>
                             </div>
                         </template>
 
                         <!-- Filtered Doctors -->
                         <template x-for="doctor in doctors.filter(d => d.name.toLowerCase().includes(searchQuery.toLowerCase()) || d.specialty.toLowerCase().includes(searchQuery.toLowerCase()))" :key="doctor.id">
-                            <div class="p-3 rounded-xl border border-slate-100 hover:border-rose-200 hover:bg-rose-50/40 transition flex items-center justify-between cursor-pointer"
-                                 @click="searchOpen = false; activeDoctor = doctor;">
+                            <a :href="'/doctors/' + doctor.slug" class="p-3 rounded-xl border border-slate-100 hover:border-rose-200 hover:bg-emerald-50/40 transition flex items-center justify-between">
                                 <div class="flex items-center gap-3">
                                     <img :src="doctor.image_url" :alt="doctor.name" class="w-10 h-10 rounded-full object-cover">
                                     <div>
-                                        <h6 class="font-bold text-sm text-[#223645]" x-text="doctor.name"></h6>
-                                        <p class="text-xs text-[#b10303]" x-text="doctor.specialty"></p>
+                                        <h6 class="font-bold text-sm text-[#013220]" x-text="doctor.name"></h6>
+                                        <p class="text-xs text-[#C9A227]" x-text="doctor.specialty"></p>
                                     </div>
                                 </div>
-                                <span class="text-xs font-bold text-[#223645]">Doctor Profile &rarr;</span>
-                            </div>
+                                <span class="text-xs font-bold text-[#013220]">Doctor Profile &rarr;</span>
+                            </a>
                         </template>
                     </div>
                 </div>
@@ -474,7 +472,7 @@
                             <div class="w-8 h-8 rounded-lg bg-white p-0.5 border border-slate-200 flex items-center justify-center overflow-hidden shadow-sm">
                                 <img src="{{ asset('images/logo.jpg') }}" alt="LHC Logo" class="w-full h-full object-contain">
                             </div>
-                            <h4 class="font-['Prata',serif] font-bold text-lg text-[#223645]">Clinic Services Tray</h4>
+                            <h4 class="font-['Prata',serif] font-bold text-lg text-[#013220]">Clinic Services Tray</h4>
                         </div>
                         <button type="button" @click="bagOpen = false" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg">
                             <i class="fa-solid fa-xmark text-lg"></i>
@@ -483,23 +481,23 @@
 
                     <div class="py-6 space-y-4">
                         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
-                            <div class="flex items-center justify-between text-xs font-bold text-[#223645]">
+                            <div class="flex items-center justify-between text-xs font-bold text-[#013220]">
                                 <span>Gynecology & Maternity OPD</span>
-                                <span class="text-[#b10303]">Active</span>
+                                <span class="text-[#C9A227]">Active</span>
                             </div>
                             <p class="text-xs text-slate-500">Prenatal consultations, Doppler USG & Maternal Health.</p>
                         </div>
 
                         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
-                            <div class="flex items-center justify-between text-xs font-bold text-[#223645]">
+                            <div class="flex items-center justify-between text-xs font-bold text-[#013220]">
                                 <span>General Medicine Consultation</span>
-                                <span class="text-[#b10303]">Active</span>
+                                <span class="text-[#C9A227]">Active</span>
                             </div>
                             <p class="text-xs text-slate-500">Blood pressure, diabetes checkup & routine pathology.</p>
                         </div>
 
                         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
-                            <div class="flex items-center justify-between text-xs font-bold text-[#223645]">
+                            <div class="flex items-center justify-between text-xs font-bold text-[#013220]">
                                 <span>Emergency & Ambulance Desk</span>
                                 <span class="text-emerald-600 font-bold">24/7 Ready</span>
                             </div>
@@ -509,7 +507,7 @@
                 </div>
 
                 <div class="pt-6 border-t border-slate-100 space-y-3">
-                    <a href="#contact" @click="bagOpen = false" class="w-full py-3.5 px-6 rounded-full bg-[#b10303] hover:bg-[#c91845] text-white text-xs font-bold uppercase tracking-wider text-center block shadow-md">
+                    <a href="#contact" @click="bagOpen = false" class="w-full py-3.5 px-6 rounded-full bg-[#0A6438] hover:bg-[#013220] text-white text-xs font-bold uppercase tracking-wider text-center block shadow-md">
                         Proceed to Book Appointment
                     </a>
                     <button type="button" @click="bagOpen = false" class="w-full py-2.5 text-xs font-bold text-slate-500 hover:text-slate-800 uppercase tracking-wider">
@@ -540,7 +538,7 @@
         <div class="relative w-full max-w-3xl bg-slate-950 rounded-3xl overflow-hidden shadow-2xl z-10 border border-white/10" @click.away="videoOpen = false">
             <div class="p-4 flex items-center justify-between border-b border-white/10 text-white">
                 <div class="flex items-center gap-2">
-                    <i class="fa-solid fa-play text-[#b10303] text-xs"></i>
+                    <i class="fa-solid fa-play text-[#C9A227] text-xs"></i>
                     <h5 class="text-sm font-bold font-['Prata',serif]">Lumbini Health Care Center - Virtual Clinic Tour</h5>
                 </div>
                 <button type="button" @click="videoOpen = false" class="text-slate-400 hover:text-white p-1">
@@ -557,82 +555,11 @@
                     <p class="text-xs text-slate-300 leading-relaxed">
                         Located at Mayadevi-8, Motkolwa, Lumbini Road, Bhairahawa, Nepal. Featuring modern gynecology suites, color Doppler USG imaging, computerized pathology lab, and 24/7 emergency response triage.
                     </p>
-                    <a href="#contact" @click="videoOpen = false" class="inline-block px-7 py-3 rounded-full bg-[#b10303] hover:bg-[#c91845] text-xs font-bold uppercase tracking-wider transition">
+                    <a href="#contact" @click="videoOpen = false" class="inline-block px-7 py-3 rounded-full bg-[#0A6438] hover:bg-[#013220] text-xs font-bold uppercase tracking-wider transition">
                         Schedule An On-Site Consultation &rarr;
                     </a>
                 </div>
             </div>
-        </div>
-    </div>
-
-    <!-- ============================================================ -->
-    <!-- INTERACTIVE DOCTOR PROFILE DETAIL MODAL                      -->
-    <!-- ============================================================ -->
-    <div x-show="activeDoctor"
-         x-transition:enter="transition ease-out duration-200"
-         x-transition:enter-start="opacity-0"
-         x-transition:enter-end="opacity-100"
-         x-transition:leave="transition ease-in duration-150"
-         x-transition:leave-start="opacity-100"
-         x-transition:leave-end="opacity-0"
-         class="fixed inset-0 z-50 overflow-y-auto p-4 flex items-center justify-center"
-         style="display: none;"
-         @keydown.escape.window="activeDoctor = null">
-        
-        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm" @click="activeDoctor = null"></div>
-
-        <div class="relative w-full max-w-xl bg-white rounded-3xl overflow-hidden shadow-2xl z-10 border border-slate-200" @click.away="activeDoctor = null" x-show="activeDoctor">
-            <template x-if="activeDoctor">
-                <div>
-                    <div class="relative h-48 bg-gradient-to-r from-slate-900 to-[#172431] overflow-hidden">
-                        <img :src="activeDoctor.image_url" :alt="activeDoctor.name" class="w-full h-full object-cover opacity-30">
-                        <button type="button" @click="activeDoctor = null" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/40 text-white flex items-center justify-center hover:bg-[#b10303] transition">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
-                    </div>
-
-                    <div class="p-8 pt-0 relative">
-                        <div class="flex items-end justify-between -mt-16 mb-4">
-                            <img :src="activeDoctor.image_url" :alt="activeDoctor.name" class="w-28 h-28 rounded-2xl object-cover object-top border-4 border-white shadow-xl bg-slate-100">
-                            <span class="px-3 py-1.5 rounded-full bg-rose-50 text-[#b10303] text-xs font-bold uppercase tracking-wider" x-text="activeDoctor.qualification || 'Consultant Specialist'"></span>
-                        </div>
-
-                        <div class="space-y-3">
-                            <h3 class="text-2xl font-['Prata',serif] font-bold text-[#223645]" x-text="activeDoctor.name"></h3>
-                            <p class="text-xs font-bold text-[#b10303] uppercase tracking-wider" x-text="activeDoctor.specialty"></p>
-                            
-                            <p class="text-xs text-[#647589] leading-relaxed pt-1" x-text="activeDoctor.bio"></p>
-
-                            <!-- OPD Hours Table -->
-                            <div class="pt-3 border-t border-slate-100 space-y-2">
-                                <h6 class="text-xs font-bold uppercase tracking-wider text-[#223645]">OPD Consultation Schedule</h6>
-                                <div class="grid grid-cols-2 gap-2 text-xs">
-                                    <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80">
-                                        <span class="text-slate-400 block text-[10px] uppercase font-bold">Days</span>
-                                        <span class="font-bold text-slate-800">Sunday – Friday</span>
-                                    </div>
-                                    <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80">
-                                        <span class="text-slate-400 block text-[10px] uppercase font-bold">Visiting Hours</span>
-                                        <span class="font-bold text-[#b10303]">10:00 AM – 4:00 PM</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="pt-4 flex items-center justify-between gap-4">
-                                <a :href="'tel:' + (activeDoctor.phone || '071591486')" class="py-3 px-5 rounded-full border border-slate-200 text-xs font-bold text-slate-700 hover:border-[#b10303] hover:text-[#b10303] transition flex items-center gap-2">
-                                    <i class="fa-solid fa-phone"></i>
-                                    <span>Direct Line</span>
-                                </a>
-                                <button type="button" 
-                                        @click="$dispatch('select-doctor', { doctorId: activeDoctor.id }); activeDoctor = null; document.getElementById('appointment').scrollIntoView({ behavior: 'smooth' });"
-                                        class="flex-1 py-3 px-6 rounded-full bg-[#b10303] hover:bg-[#c91845] text-white text-xs font-bold uppercase tracking-wider transition text-center shadow-md">
-                                    Book With This Doctor &rarr;
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </template>
         </div>
     </div>
 
@@ -657,12 +584,12 @@
                 <div class="space-y-4">
                     <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                         <div class="flex items-center gap-3">
-                            <div class="w-12 h-12 rounded-2xl bg-rose-50 text-[#b10303] flex items-center justify-center text-xl font-bold">
+                            <div class="w-12 h-12 rounded-2xl bg-rose-50 text-[#C9A227] flex items-center justify-center text-xl font-bold">
                                 <i class="fa-solid fa-stethoscope"></i>
                             </div>
                             <div>
-                                <h3 class="text-xl font-['Prata',serif] font-bold text-[#223645]" x-text="activeService.title"></h3>
-                                <span class="text-[11px] font-bold text-[#b10303] uppercase tracking-wider">Clinical Department</span>
+                                <h3 class="text-xl font-['Prata',serif] font-bold text-[#013220]" x-text="activeService.title"></h3>
+                                <span class="text-[11px] font-bold text-[#C9A227] uppercase tracking-wider">Clinical Department</span>
                             </div>
                         </div>
                         <button type="button" @click="activeService = null" class="p-2 text-slate-400 hover:text-slate-700">
@@ -671,8 +598,8 @@
                     </div>
 
                     <div class="space-y-3">
-                        <p class="text-xs text-[#223645] font-semibold leading-relaxed" x-text="activeService.short_description"></p>
-                        <p class="text-xs text-[#647589] leading-relaxed" x-text="activeService.full_description || 'High precision clinical assessment, state-of-the-art diagnostic instruments, and certified medical professionals ensuring prompt treatment.'"></p>
+                        <p class="text-xs text-[#013220] font-semibold leading-relaxed" x-text="activeService.short_description"></p>
+                        <p class="text-xs text-[#527163] leading-relaxed" x-text="activeService.full_description || 'High precision clinical assessment, state-of-the-art diagnostic instruments, and certified medical professionals ensuring prompt treatment.'"></p>
                     </div>
 
                     <!-- Highlight Features -->
@@ -694,7 +621,7 @@
                     <div class="pt-2 flex items-center gap-4">
                         <button type="button" 
                                 @click="$dispatch('select-service', { serviceId: activeService.id }); activeService = null; document.getElementById('appointment').scrollIntoView({ behavior: 'smooth' });"
-                                class="w-full py-3.5 px-6 rounded-full bg-[#b10303] hover:bg-[#c91845] text-white text-xs font-bold uppercase tracking-wider transition text-center shadow-md">
+                                class="w-full py-3.5 px-6 rounded-full bg-[#0A6438] hover:bg-[#013220] text-white text-xs font-bold uppercase tracking-wider transition text-center shadow-md">
                             Book This Medical Service &rarr;
                         </button>
                     </div>
@@ -706,23 +633,16 @@
     <!-- ============================================================ -->
     <!-- 3. HERO SECTION (100% Matching Brivona Demo 3)               -->
     <!-- ============================================================ -->
-    <section id="home" class="relative bg-[#f0f5f8] pt-16 pb-32 overflow-hidden border-b border-slate-100">
+    <section id="home" class="relative bg-[#F8FAFC] pt-16 pb-32 overflow-hidden border-b border-slate-100">
         
-        <!-- Right side floating pink discount / emergency badge -->
-        <div class="hidden xl:flex absolute top-12 right-0 w-24 bg-[#b10303] text-white py-4 px-3 rounded-l-2xl shadow-xl flex-col items-center gap-1 z-20">
-            <i class="fa-solid fa-shield-heart text-lg"></i>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-center leading-4">{{ $homepageHero?->badge_top_text ?? '24/7 OPEN' }}</span>
-            <span class="text-xs font-black">{{ $homepageHero?->badge_bottom_text ?? 'CARE' }}</span>
-        </div>
-
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="w-full px-4 sm:px-6 lg:px-10">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 
                 <!-- Left: Full Doctor Portrait with Arms Crossed -->
                 <div class="lg:col-span-5 relative order-2 lg:order-1 flex justify-center">
                     <div class="relative w-full max-w-md">
                         <!-- Soft decorative back glow -->
-                        <div class="absolute inset-0 bg-[#b10303]/10 rounded-full filter blur-3xl transform -translate-x-4"></div>
+                        <div class="absolute inset-0 bg-[#0A6438]/10 rounded-full filter blur-3xl transform -translate-x-4"></div>
                         <img src="{{ $homepageHero?->image_url ?? 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=800&q=85' }}"
                              alt="{{ $homepageHero?->image_alt ?? 'Smiling Specialist Doctor' }}"
                              class="relative z-10 w-full h-[520px] object-cover object-top rounded-3xl drop-shadow-2xl" loading="lazy" decoding="async">
@@ -731,22 +651,22 @@
 
                 <!-- Right: Hero Typography & CTAs (Playfair / Prata serif style) -->
                 <div class="lg:col-span-7 order-1 lg:order-2 space-y-6 lg:pl-6">
-                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-['Prata',serif] text-[#223645] leading-[1.15]">
-                        {{ $homepageHero?->title_prefix ?? 'Best' }} <span class="text-[#b10303]">{{ $homepageHero?->title_highlight ?? 'Health Care' }}</span><br>
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-['Prata',serif] text-[#013220] leading-[1.15]">
+                        {{ $homepageHero?->title_prefix ?? 'Best' }} <span class="text-[#C9A227]">{{ $homepageHero?->title_highlight ?? 'Health Care' }}</span><br>
                         {{ $homepageHero?->title_suffix ?? 'Clinic' }}
                     </h1>
 
-                    <p class="text-base sm:text-lg text-[#647589] leading-relaxed max-w-xl">
+                    <p class="text-base sm:text-lg text-[#527163] leading-relaxed max-w-xl">
                         {{ $homepageHero?->description ?? 'A specialised health center for your complete medical care and wellness. Dedicated maternal, diagnostic, and clinical specialist doctors serving Bhairahawa & Lumbini.' }}
                     </p>
 
                     <!-- Two Clear Primary Actions -->
                     <div class="flex flex-wrap items-center gap-6 pt-3">
-                        <a href="{{ $homepageHero?->primary_button_link ?? '#contact' }}" class="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#b10303] text-white text-xs sm:text-sm font-bold uppercase tracking-wider hover:bg-[#c91845] transition shadow-lg shadow-[#b10303]/25">
+                        <a href="{{ $homepageHero?->primary_button_link ?? '#contact' }}" class="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#0A6438] text-white text-xs sm:text-sm font-bold uppercase tracking-wider hover:bg-[#013220] transition shadow-lg shadow-[#0A6438]/25">
                             <i class="fa-regular fa-calendar-check"></i>
                             {{ $homepageHero?->primary_button_text ?? 'Book Appointment' }}
                         </a>
-                        <a href="{{ $homepageHero?->secondary_button_link ?? route('services.index') }}" class="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-white border-2 border-slate-200 text-[#223645] text-xs sm:text-sm font-bold uppercase tracking-wider hover:border-[#b10303] hover:text-[#b10303] transition shadow-sm">
+                        <a href="{{ $homepageHero?->secondary_button_link ?? route('services.index') }}" class="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-white border-2 border-slate-200 text-[#013220] text-xs sm:text-sm font-bold uppercase tracking-wider hover:border-[#0A6438] hover:text-[#0A6438] transition shadow-sm">
                             {{ $homepageHero?->secondary_button_text ?? 'Explore Services' }}
                             <i class="fa-solid fa-arrow-right text-[11px]"></i>
                         </a>
@@ -763,70 +683,29 @@
     <section class="relative -mt-20 z-30 px-4 sm:px-6 lg:px-8">
         <div class="max-w-7xl mx-auto">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                
-                <!-- Card 1 -->
-                <div class="bg-white rounded-xl p-8 border border-slate-200 shadow-xl hover:shadow-2xl hover:-translate-y-1 transition duration-300 text-center flex flex-col justify-between group">
-                    <div>
-                        <div class="w-16 h-16 mx-auto mb-5 rounded-full border-2 border-dashed border-[#b10303]/40 flex items-center justify-center text-[#b10303] text-2xl group-hover:bg-[#b10303] group-hover:text-white transition duration-300">
-                            <i class="fa-solid fa-heart-pulse"></i>
+                @foreach ($quickServices as $service)
+                    <article class="bg-white rounded-xl p-8 border border-slate-200 shadow-xl hover:shadow-2xl hover:-translate-y-1 transition duration-300 text-center flex flex-col justify-between group">
+                        <div>
+                            <div class="w-16 h-16 mx-auto mb-5 rounded-full border-2 border-dashed border-[#C9A227]/40 flex items-center justify-center text-[#C9A227] text-2xl group-hover:bg-[#013220] group-hover:text-white transition duration-300">
+                                <i class="fa-solid fa-{{ $service->icon ?: 'stethoscope' }}"></i>
+                            </div>
+                            <h3 class="text-xl sm:text-2xl font-['Prata',serif] font-bold text-[#013220] mb-3 group-hover:text-[#0A6438] transition">{{ $service->title }}</h3>
+                            <p class="text-sm sm:text-base text-[#527163] leading-relaxed mb-6 line-clamp-3">{{ $service->short_description }}</p>
                         </div>
-                        <h3 class="text-xl sm:text-2xl font-['Prata',serif] font-bold text-[#223645] mb-3 group-hover:text-[#b10303] transition">Cardio Service</h3>
-                        <p class="text-sm sm:text-base text-[#647589] leading-relaxed mb-6">
-                            Comprehensive cardiac check-ups, ECG screening, blood-pressure management, and heart-health consultations.
-                        </p>
-                    </div>
-                    <div>
-                        <a href="{{ route('services.show', 'general-medicine-opd') }}" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#223645] hover:text-[#b10303] uppercase tracking-wider transition">
-                            <span>Read More</span>
-                            <i class="fa-solid fa-angles-right text-[10px] text-[#b10303]"></i>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Card 2 -->
-                <div class="bg-white rounded-xl p-8 border border-slate-200 shadow-xl hover:shadow-2xl hover:-translate-y-1 transition duration-300 text-center flex flex-col justify-between group">
-                    <div>
-                        <div class="w-16 h-16 mx-auto mb-5 rounded-full border-2 border-dashed border-[#b10303]/40 flex items-center justify-center text-[#b10303] text-2xl group-hover:bg-[#b10303] group-hover:text-white transition duration-300">
-                            <i class="fa-solid fa-person-breastfeeding"></i>
+                        <div>
+                            <a href="{{ route('services.show', $service->slug) }}" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#013220] hover:text-[#0A6438] uppercase tracking-wider transition">
+                                <span>Read More</span>
+                                <i class="fa-solid fa-angles-right text-[10px] text-[#C9A227]"></i>
+                            </a>
                         </div>
-                        <h3 class="text-xl sm:text-2xl font-['Prata',serif] font-bold text-[#223645] mb-3 group-hover:text-[#b10303] transition">Gynecology Care</h3>
-                        <p class="text-sm sm:text-base text-[#647589] leading-relaxed mb-6">
-                            Dedicated maternal health, prenatal care, safe delivery assistance, and women wellness.
-                        </p>
-                    </div>
-                    <div>
-                        <a href="{{ route('services.show', 'gynecology-obstetrics') }}" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#223645] hover:text-[#b10303] uppercase tracking-wider transition">
-                            <span>Read More</span>
-                            <i class="fa-solid fa-angles-right text-[10px] text-[#b10303]"></i>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Card 3 -->
-                <div class="bg-white rounded-xl p-8 border border-slate-200 shadow-xl hover:shadow-2xl hover:-translate-y-1 transition duration-300 text-center flex flex-col justify-between group">
-                    <div>
-                        <div class="w-16 h-16 mx-auto mb-5 rounded-full border-2 border-dashed border-[#b10303]/40 flex items-center justify-center text-[#b10303] text-2xl group-hover:bg-[#b10303] group-hover:text-white transition duration-300">
-                            <i class="fa-solid fa-microscope"></i>
-                        </div>
-                        <h3 class="text-xl sm:text-2xl font-['Prata',serif] font-bold text-[#223645] mb-3 group-hover:text-[#b10303] transition">Modern Diagnostics</h3>
-                        <p class="text-sm sm:text-base text-[#647589] leading-relaxed mb-6">
-                            Color Doppler ultrasound, 12-lead digital ECG, and fast automated pathology lab testing.
-                        </p>
-                    </div>
-                    <div>
-                        <a href="{{ route('services.show', 'digital-usg-diagnostic-lab') }}" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#223645] hover:text-[#b10303] uppercase tracking-wider transition">
-                            <span>Read More</span>
-                            <i class="fa-solid fa-angles-right text-[10px] text-[#b10303]"></i>
-                        </a>
-                    </div>
-                </div>
-
+                    </article>
+                @endforeach
             </div>
 
             <!-- Banner Text Strip below cards -->
-            <div class="mt-8 text-center text-xs sm:text-sm font-bold uppercase tracking-widest text-[#647589]">
+            <div class="mt-8 text-center text-xs sm:text-sm font-bold uppercase tracking-widest text-[#527163]">
                 <span>We Are Here For Your Health &bull; Contact Reception: </span>
-                <a href="tel:+977071591486" class="text-[#b10303] hover:underline font-extrabold">+977-071-591486</a>
+                <a href="tel:{{ preg_replace('/\s+/', '', $siteSetting?->phone ?? '+977-071-591486') }}" class="text-[#C9A227] hover:underline font-extrabold">{{ $siteSetting?->phone ?? '+977-071-591486' }}</a>
             </div>
         </div>
     </section>
@@ -840,15 +719,15 @@
                 
                 <!-- Left: Content, Doctor Quote & Button -->
                 <div class="lg:col-span-6 space-y-6">
-                    <div class="text-[#b10303] text-xs sm:text-sm font-bold uppercase tracking-widest">
+                    <div class="text-[#C9A227] text-xs sm:text-sm font-bold uppercase tracking-widest">
                         {{ $homepageHero?->about_eyebrow ?? '- ABOUT US -' }}
                     </div>
 
-                    <h2 class="text-3xl sm:text-4xl lg:text-[42px] font-['Prata',serif] text-[#223645] leading-snug">
+                    <h2 class="text-3xl sm:text-4xl lg:text-[42px] font-['Prata',serif] text-[#013220] leading-snug">
                         {{ $homepageHero?->about_title ?? 'We Give You The Perfect Care You Deserve' }}
                     </h2>
 
-                    <p class="text-base sm:text-lg text-[#647589] leading-relaxed">
+                    <p class="text-base sm:text-lg text-[#527163] leading-relaxed">
                         {{ $homepageHero?->about_description ?? 'Lumbini Health Care Center in Bhairahawa is built upon clinical precision, state-of-the-art diagnostic infrastructure, and deep patient compassion. We combine specialist doctors with responsive nursing staff to deliver health outcomes you can rely on.' }}
                     </p>
 
@@ -858,22 +737,22 @@
                              alt="{{ $homepageHero?->about_doctor_name ?? 'Dr. Suresh Sharma' }}"
                              class="w-16 h-16 rounded-lg object-cover border border-slate-300" loading="lazy" decoding="async">
                         <div>
-                            <h4 class="font-['Prata',serif] font-bold text-base sm:text-lg text-[#223645]">{{ $homepageHero?->about_doctor_name ?? 'Dr. Suresh Sharma' }}</h4>
-                            <p class="text-sm font-bold text-[#b10303]">{{ $homepageHero?->about_doctor_designation ?? 'Medical Director & Senior Consultant' }}</p>
-                            <p class="text-xs sm:text-sm text-[#647589] mt-0.5">{{ $homepageHero?->about_doctor_credentials ?? 'Certified Healthcare Practitioner • 15+ Yrs Experience' }}</p>
+                            <h4 class="font-['Prata',serif] font-bold text-base sm:text-lg text-[#013220]">{{ $homepageHero?->about_doctor_name ?? 'Dr. Suresh Sharma' }}</h4>
+                            <p class="text-sm font-bold text-[#C9A227]">{{ $homepageHero?->about_doctor_designation ?? 'Medical Director & Senior Consultant' }}</p>
+                            <p class="text-xs sm:text-sm text-[#527163] mt-0.5">{{ $homepageHero?->about_doctor_credentials ?? 'Certified Healthcare Practitioner • 15+ Yrs Experience' }}</p>
                         </div>
                     </div>
 
                     <!-- Callout & 24/7 Hours -->
                     <div class="flex flex-wrap items-center gap-6 pt-2">
-                        <a href="{{ $homepageHero?->about_button_link ?? route('services.index') }}" class="px-7 py-3.5 rounded-full bg-[#b10303] text-white text-xs sm:text-sm font-bold uppercase tracking-wider hover:bg-[#c91845] transition shadow-md shadow-[#b10303]/25">
+                        <a href="{{ $homepageHero?->about_button_link ?? route('services.index') }}" class="px-7 py-3.5 rounded-full bg-[#0A6438] text-white text-xs sm:text-sm font-bold uppercase tracking-wider hover:bg-[#013220] transition shadow-md shadow-[#0A6438]/25">
                             {{ $homepageHero?->about_button_text ?? 'Our Services' }}
                         </a>
                         <div class="flex items-center gap-3">
-                            <span class="w-10 h-10 rounded-full bg-rose-50 text-[#b10303] flex items-center justify-center text-sm font-bold">
+                            <span class="w-10 h-10 rounded-full bg-rose-50 text-[#C9A227] flex items-center justify-center text-sm font-bold">
                                 <i class="fa-solid fa-clock-rotate-left"></i>
                             </span>
-                            <span class="text-xs sm:text-sm font-bold text-[#223645] uppercase tracking-wider">
+                            <span class="text-xs sm:text-sm font-bold text-[#013220] uppercase tracking-wider">
                                 {{ $homepageHero?->about_emergency_text ?? '24/7 Hours Emergency Support' }}
                             </span>
                         </div>
@@ -894,143 +773,41 @@
     </section>
 
     <!-- ============================================================ -->
-    <!-- 6. SERVICES SECTION (Geometric Background + 6 Cards)        -->
-    <!-- ============================================================ -->
-    <section id="services" class="py-24 bg-[#f0f5f8] border-t border-slate-200/60">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <!-- Header -->
-            <div class="text-center max-w-3xl mx-auto mb-16 space-y-3">
-                <div class="text-[#b10303] text-xs sm:text-sm font-bold uppercase tracking-widest">
-                    - SERVICES -
-                </div>
-                <h2 class="text-3xl sm:text-4xl lg:text-[42px] font-['Prata',serif] text-[#223645] leading-snug">
-                    Comprehensive Management Of Your Medical & Health Needs
-                </h2>
-                <p class="text-base sm:text-lg text-[#647589] leading-relaxed max-w-2xl mx-auto">
-                    Dedicated maternal care, modern digital diagnostics, emergency triage, and outpatient specialist consultations in Bhairahawa.
-                </p>
-            </div>
-
-            <!-- Featured Services Carousel: three items on desktop -->
-            <div class="relative max-w-7xl mx-auto px-0 sm:px-10 lg:px-14">
-                <button type="button" class="services-carousel-prev absolute z-10 left-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white border border-slate-200 text-[#223645] shadow-md hover:bg-[#b10303] hover:text-white hover:border-[#b10303] transition hidden sm:flex items-center justify-center" aria-label="Previous service">
-                    <i class="fa-solid fa-arrow-left text-sm"></i>
-                </button>
-                <button type="button" class="services-carousel-next absolute z-10 right-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white border border-slate-200 text-[#223645] shadow-md hover:bg-[#b10303] hover:text-white hover:border-[#b10303] transition hidden sm:flex items-center justify-center" aria-label="Next service">
-                    <i class="fa-solid fa-arrow-right text-sm"></i>
-                </button>
-
-                <div class="swiper servicesCarousel" data-service-count="{{ $services->count() }}">
-                    <div class="swiper-wrapper">
-                @foreach ($services as $service)
-                    <div class="swiper-slide h-auto">
-                    <article class="h-full min-h-[320px] md:h-[400px] bg-white rounded-xl p-8 border border-slate-200 shadow-md hover:shadow-xl hover:-translate-y-1 transition duration-300 flex flex-col justify-between relative overflow-hidden group">
-                        <!-- Subtle watermark icon in corner -->
-                        <div class="absolute -bottom-4 -right-4 text-slate-100 group-hover:text-rose-50 text-7xl pointer-events-none transition">
-                            <i class="fa-solid fa-stethoscope"></i>
-                        </div>
-
-                        <div class="relative z-10">
-                            <div class="w-14 h-14 rounded-full bg-rose-50 text-[#b10303] flex items-center justify-center text-2xl mb-5 group-hover:bg-[#b10303] group-hover:text-white transition">
-                                @if (str_contains($service->icon, 'heart'))
-                                    <i class="fa-solid fa-heart-pulse"></i>
-                                @elseif (str_contains($service->icon, 'stethoscope'))
-                                    <i class="fa-solid fa-stethoscope"></i>
-                                @elseif (str_contains($service->icon, 'baby'))
-                                    <i class="fa-solid fa-baby"></i>
-                                @elseif (str_contains($service->icon, 'bone'))
-                                    <i class="fa-solid fa-bone"></i>
-                                @else
-                                    <i class="fa-solid fa-microscope"></i>
-                                @endif
-                            </div>
-
-                            <h3 class="text-xl sm:text-2xl font-['Prata',serif] font-bold text-[#223645] mb-2.5 group-hover:text-[#b10303] transition">
-                                <a href="{{ route('services.show', $service->slug) }}" class="hover:underline">
-                                    {{ $service->title }}
-                                </a>
-                            </h3>
-
-                            <p class="text-sm sm:text-[15px] text-[#647589] leading-relaxed mb-6">
-                                {{ $service->short_description }}
-                            </p>
-                        </div>
-
-                        <div class="relative z-10 pt-4 border-t border-slate-100 flex items-center justify-between">
-                            <a href="{{ route('services.show', $service->slug) }}" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#223645] hover:text-[#b10303] uppercase tracking-wider transition cursor-pointer">
-                                <span>Read More</span>
-                                <i class="fa-solid fa-angles-right text-[10px] text-[#b10303]"></i>
-                            </a>
-                            <a href="#contact" @click="activeService = {{ json_encode($service) }}" class="text-xs sm:text-sm font-bold text-[#b10303] hover:underline">
-                                Book Now
-                            </a>
-                        </div>
-                    </article>
-                    </div>
-                @endforeach
-                    </div>
-                </div>
-            </div>
-
-            <div class="services-carousel-pagination flex justify-center items-center mt-8"></div>
-
-            <div class="mt-10 text-center">
-                <a href="{{ route('services.index') }}" class="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#b10303] hover:bg-[#c91845] text-white text-xs sm:text-sm font-bold uppercase tracking-wider transition shadow-md shadow-[#b10303]/25">
-                    View All Services
-                    <i class="fa-solid fa-arrow-right text-[11px]"></i>
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <!-- ============================================================ -->
     <!-- 7. FOUR-PHOTO CLINIC GALLERY STRIP                           -->
     <!-- ============================================================ -->
-    <section class="bg-[#f0f5f8] p-[15px]">
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-[15px]">
-            @foreach ($galleryCards as $card)
-            <a href="{{ route('gallery.index') }}" aria-label="View gallery" class="aspect-[4/3] overflow-hidden rounded-lg group">
-                <img src="{{ $card['image'] }}"
-                     alt="{{ $card['title'] }}" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" loading="lazy" decoding="async">
-            </a>
-            @endforeach
-        </div>
-    </section>
+    @if ($galleryCards->isNotEmpty())
+        <section class="bg-[#f0f5f8] p-[15px]" aria-label="Clinic gallery">
+            <div class="grid grid-cols-2 gap-[15px] lg:grid-cols-4">
+                @foreach ($galleryCards as $card)
+                    <a href="{{ route('gallery.index') }}" aria-label="View gallery" class="aspect-[4/3] overflow-hidden rounded-lg group">
+                        <img src="{{ $card['image'] }}"
+                             alt="{{ $card['title'] }}" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" loading="lazy" decoding="async">
+                    </a>
+                @endforeach
+            </div>
+        </section>
+    @endif
 
     <!-- ============================================================ -->
-    <!-- 8. CRIMSON STATISTICS COUNTER BAR (#b10303)                  -->
+    <!-- 8. CRIMSON STATISTICS COUNTER BAR (#0A6438)                  -->
     <!-- ============================================================ -->
-    <section class="py-12 bg-[#b10303] text-white">
+    <section class="py-12 bg-[#0A6438] text-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-8 text-center divide-y lg:divide-y-0 lg:divide-x divide-white/20">
-                <div class="pt-4 lg:pt-0">
-                    <div class="text-3xl sm:text-4xl font-['Prata',serif] font-bold mb-1 flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-hospital-user text-2xl opacity-90"></i>
-                        <span>25k+</span>
+                @foreach (($siteSetting?->homepage_statistics ?: [
+                    ['value' => '25k+', 'label' => 'Happy Patients', 'icon' => 'hospital-user'],
+                    ['value' => '920+', 'label' => 'Safe Deliveries', 'icon' => 'heart'],
+                    ['value' => '850+', 'label' => 'Emergency Care', 'icon' => 'stethoscope'],
+                    ['value' => '620+', 'label' => 'Specialist Staff', 'icon' => 'user-doctor'],
+                ]) as $statistic)
+                    <div class="pt-4 lg:pt-0">
+                        <div class="text-3xl sm:text-4xl font-['Prata',serif] font-bold mb-1 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-{{ $statistic['icon'] ?? 'heart' }} text-2xl opacity-90"></i>
+                            <span>{{ $statistic['value'] ?? '' }}</span>
+                        </div>
+                        <p class="text-xs uppercase tracking-widest font-semibold opacity-90">{{ $statistic['label'] ?? '' }}</p>
                     </div>
-                    <p class="text-xs uppercase tracking-widest font-semibold opacity-90">Happy Patients</p>
-                </div>
-                <div class="pt-4 lg:pt-0">
-                    <div class="text-3xl sm:text-4xl font-['Prata',serif] font-bold mb-1 flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-heart text-2xl opacity-90"></i>
-                        <span>920+</span>
-                    </div>
-                    <p class="text-xs uppercase tracking-widest font-semibold opacity-90">Safe Deliveries</p>
-                </div>
-                <div class="pt-4 lg:pt-0">
-                    <div class="text-3xl sm:text-4xl font-['Prata',serif] font-bold mb-1 flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-stethoscope text-2xl opacity-90"></i>
-                        <span>850+</span>
-                    </div>
-                    <p class="text-xs uppercase tracking-widest font-semibold opacity-90">Emergency Care</p>
-                </div>
-                <div class="pt-4 lg:pt-0">
-                    <div class="text-3xl sm:text-4xl font-['Prata',serif] font-bold mb-1 flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-user-doctor text-2xl opacity-90"></i>
-                        <span>620+</span>
-                    </div>
-                    <p class="text-xs uppercase tracking-widest font-semibold opacity-90">Specialist Staff</p>
-                </div>
+                @endforeach
             </div>
         </div>
     </section>
@@ -1042,23 +819,23 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <!-- Header -->
             <div class="text-center max-w-2xl mx-auto mb-16 space-y-3">
-                <div class="text-[#b10303] text-xs sm:text-sm font-bold uppercase tracking-widest">
+                <div class="text-[#C9A227] text-xs sm:text-sm font-bold uppercase tracking-widest">
                     - EXPERT DOCTORS -
                 </div>
-                <h2 class="text-3xl sm:text-4xl lg:text-[42px] font-['Prata',serif] text-[#223645] leading-snug">
+                <h2 class="text-3xl sm:text-4xl lg:text-[42px] font-['Prata',serif] text-[#013220] leading-snug">
                     Meet Our Skilled Medical Team
                 </h2>
-                <p class="text-base sm:text-lg text-[#647589] leading-relaxed">
+                <p class="text-base sm:text-lg text-[#527163] leading-relaxed">
                     Qualified senior consultants providing compassionate, evidence-based healthcare for you and your family.
                 </p>
             </div>
 
             <!-- Doctor Cards Carousel -->
             <div class="relative px-0 sm:px-10 lg:px-14">
-                <button type="button" class="doctor-carousel-prev absolute z-10 left-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white border border-slate-200 text-[#223645] shadow-md hover:bg-[#b10303] hover:text-white hover:border-[#b10303] transition hidden sm:flex items-center justify-center" aria-label="Previous doctors">
+                <button type="button" class="doctor-carousel-prev absolute z-10 left-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white border border-slate-200 text-[#013220] shadow-md hover:bg-[#013220] hover:text-white hover:border-[#0A6438] transition hidden sm:flex items-center justify-center" aria-label="Previous doctors">
                     <i class="fa-solid fa-arrow-left text-sm"></i>
                 </button>
-                <button type="button" class="doctor-carousel-next absolute z-10 right-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white border border-slate-200 text-[#223645] shadow-md hover:bg-[#b10303] hover:text-white hover:border-[#b10303] transition hidden sm:flex items-center justify-center" aria-label="Next doctors">
+                <button type="button" class="doctor-carousel-next absolute z-10 right-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white border border-slate-200 text-[#013220] shadow-md hover:bg-[#013220] hover:text-white hover:border-[#0A6438] transition hidden sm:flex items-center justify-center" aria-label="Next doctors">
                     <i class="fa-solid fa-arrow-right text-sm"></i>
                 </button>
 
@@ -1066,38 +843,50 @@
                     <div class="swiper-wrapper">
                 @foreach ($doctors as $doctor)
                     <div class="swiper-slide h-auto">
-                    <div class="h-full bg-white rounded-xl overflow-hidden border border-slate-200 shadow-md hover:shadow-xl transition duration-300 group">
-                        <!-- Photo Frame with Red Plus Icon Button at bottom right -->
-                        <div class="relative aspect-[4/4] overflow-hidden bg-slate-100">
-                            <img src="{{ $doctor->image_url }}" alt="{{ $doctor->name }}"
+                    <div class="h-full bg-white rounded-3xl overflow-hidden border border-slate-200/90 hover:border-[#0A6438]/40 hover:shadow-xl transition-all duration-300 flex flex-col group">
+                        <!-- Photo Frame -->
+                        <div class="relative h-72 overflow-hidden bg-slate-100">
+                            <img src="{{ $doctor->profile_image_url }}" alt="{{ $doctor->name }}"
                                  class="w-full h-full object-cover object-top group-hover:scale-105 transition duration-500">
-                            
-                            <!-- Red Square + Button (Click opens Doctor Modal) -->
-                            <button type="button" @click="activeDoctor = {{ json_encode($doctor) }}" class="absolute bottom-0 right-0 w-11 h-11 bg-[#b10303] text-white flex items-center justify-center text-lg hover:bg-[#c91845] transition cursor-pointer" title="View Doctor Profile & Schedule">
-                                <i class="fa-solid fa-plus"></i>
-                            </button>
+                            @if ($doctor->nmc_number)
+                                <span class="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white/95 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm backdrop-blur-sm">
+                                    <i class="fa-solid fa-shield-halved text-[#C9A227]"></i>
+                                    NMC No: {{ $doctor->nmc_number }}
+                                </span>
+                            @endif
                         </div>
 
-                        <!-- Info Box -->
-                        <div class="p-6 text-center space-y-2">
-                            <h3 class="text-xl sm:text-2xl font-['Prata',serif] font-bold text-[#223645] group-hover:text-[#b10303] transition">
+                        <!-- Centered doctor details and actions -->
+                        <div class="flex flex-1 flex-col p-5 sm:p-6">
+                            <div class="space-y-1.5 text-center">
+                            <h3 class="font-['Prata',serif] text-2xl font-bold leading-snug text-[#013220] group-hover:text-[#0A6438] transition sm:text-3xl">
                                 <a href="{{ route('doctors.show', $doctor->slug) }}">
                                     {{ $doctor->name }}
                                 </a>
                             </h3>
-                            <p class="text-sm sm:text-[15px] font-semibold text-[#b10303]">
+                            <p class="text-sm font-bold text-[#C9A227] sm:text-[15px]">
                                 {{ $doctor->specialty }}
                             </p>
-                            <p class="text-xs sm:text-sm text-[#647589]">
-                                {{ $doctor->qualification }}
-                            </p>
-                            <div class="pt-2 flex items-center justify-center gap-4 text-xs font-bold uppercase tracking-wider">
-                                <a href="{{ route('doctors.show', $doctor->slug) }}" class="text-[#223645] hover:text-[#b10303] transition">
-                                    Profile &rarr;
-                                </a>
-                                <span class="text-slate-300">&bull;</span>
-                                <a href="#contact" class="text-[#b10303] hover:underline transition">
-                                    Contact Us
+                            </div>
+
+                            <div class="mt-3 text-sm text-slate-600">
+                                @if ($doctor->opd_schedule)
+                                    <div class="flex items-start justify-center gap-2 text-center">
+                                        <i class="fa-regular fa-clock mt-0.5 shrink-0 text-[#C9A227]"></i>
+                                        <span class="block truncate font-medium text-[#527163]">{{ explode("\n", $doctor->opd_schedule)[0] }}</span>
+                                    </div>
+                                @else
+                                    <div class="flex items-center justify-center gap-2 text-xs text-slate-500">
+                                        <i class="fa-regular fa-clock text-[#C9A227]"></i>
+                                        <span>Contact reception for availability.</span>
+                                    </div>
+                                @endif
+                            </div>
+
+                            <div class="mt-3">
+                                <a href="{{ route('appointments.create') }}" class="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0A6438] px-3 py-3 text-center text-xs font-bold uppercase tracking-wider text-white shadow-xs transition hover:bg-[#013220] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A227] focus-visible:ring-offset-2">
+                                    <i class="fa-regular fa-calendar-check text-[11px]"></i>
+                                    <span>Book an Appointment</span>
                                 </a>
                             </div>
                         </div>
@@ -1108,13 +897,8 @@
                 </div>
             </div>
 
-            <!-- View All Doctors Link & Dots -->
-            <div class="mt-12 text-center space-y-4">
-                <a href="{{ route('doctors.index') }}" class="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#223645] hover:bg-[#b10303] text-white text-xs sm:text-sm font-bold uppercase tracking-wider transition shadow-md">
-                    <span>View All Specialist Doctors</span>
-                    <i class="fa-solid fa-arrow-right text-xs"></i>
-                </a>
-
+            <!-- Doctor carousel pagination -->
+            <div class="mt-8 text-center">
                 <div class="doctor-carousel-pagination flex justify-center items-center gap-2 pt-2"></div>
             </div>
         </div>
@@ -1123,12 +907,12 @@
     <!-- ============================================================ -->
     <!-- 10. MESSAGE FROM OUR DOCTORS (Equal-Height Two-Column Card) -->
     <!-- ============================================================ -->
-    <section class="py-16 sm:py-20 bg-[#f0f5f8] relative overflow-hidden">
+    <section class="py-16 sm:py-20 bg-[#F8FAFC] relative overflow-hidden">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative sm:px-14">
-            <button type="button" class="doctor-message-prev absolute z-10 left-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white border border-slate-200 text-[#223645] shadow-md hover:bg-[#b10303] hover:text-white hover:border-[#b10303] transition hidden sm:flex items-center justify-center" aria-label="Previous doctor message">
+            <button type="button" class="doctor-message-prev absolute z-10 left-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white border border-slate-200 text-[#013220] shadow-md hover:bg-[#013220] hover:text-white hover:border-[#0A6438] transition hidden sm:flex items-center justify-center" aria-label="Previous doctor message">
                 <i class="fa-solid fa-arrow-left text-sm"></i>
             </button>
-            <button type="button" class="doctor-message-next absolute z-10 right-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white border border-slate-200 text-[#223645] shadow-md hover:bg-[#b10303] hover:text-white hover:border-[#b10303] transition hidden sm:flex items-center justify-center" aria-label="Next doctor message">
+            <button type="button" class="doctor-message-next absolute z-10 right-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white border border-slate-200 text-[#013220] shadow-md hover:bg-[#013220] hover:text-white hover:border-[#0A6438] transition hidden sm:flex items-center justify-center" aria-label="Next doctor message">
                 <i class="fa-solid fa-arrow-right text-sm"></i>
             </button>
 
@@ -1136,7 +920,7 @@
                 <div class="swiper-wrapper">
                     @foreach ($messageDoctors as $messageDoctor)
                         <div class="swiper-slide h-auto">
-                            <article class="h-full grid grid-cols-1 lg:grid-cols-[5fr_7fr] items-stretch overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+                            <article class="h-full grid grid-cols-1 lg:grid-cols-[5fr_7fr] items-stretch overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
                                 <div class="min-h-[320px] lg:min-h-[400px] overflow-hidden bg-slate-200">
                                     <img src="{{ $messageDoctor->profile_image_url }}" alt="{{ $messageDoctor->display_name }}" class="w-full h-full object-cover object-top" loading="lazy" decoding="async">
                                 </div>
@@ -1147,25 +931,20 @@
                                             <img src="{{ $siteSetting?->logo_url ?? asset('images/logo.jpg') }}" alt="LHC Logo" class="w-full h-full object-contain">
                                         </div>
                                         <div>
-                                            <span class="text-xl font-['Prata',serif] font-bold text-[#223645] block leading-tight">Lumbini Health Care Clinic</span>
-                                            <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#b10303]">Message from our doctors</span>
+                                            <span class="text-xl font-['Prata',serif] font-bold text-[#013220] block leading-tight">Lumbini Health Care Clinic</span>
+                                            <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#C9A227]">Message from our doctors</span>
                                         </div>
                                     </div>
 
-                                    <p class="text-[#b10303] text-xs font-bold uppercase tracking-[0.2em] mb-2">- Compassionate care -</p>
-                                    <h2 class="text-3xl sm:text-4xl lg:text-[38px] font-['Prata',serif] text-[#223645] leading-snug">Your Health, Our Commitment</h2>
-                                    <p class="mt-4 text-base sm:text-lg text-[#647589] leading-relaxed">
-                                        {{ \Illuminate\Support\Str::limit(strip_tags($messageDoctor->homepage_message ?: $messageDoctor->biography ?: $messageDoctor->bio ?: 'Our doctors combine clinical experience with compassionate, patient-centred care. We take time to listen, explain your options clearly, and support your family through every stage of treatment.'), 300) }}
+                                    <h2 class="text-3xl sm:text-4xl lg:text-[38px] font-['Prata',serif] text-[#013220] leading-snug">Your Health, Our Commitment</h2>
+                                    <p class="mt-4 text-base sm:text-lg text-[#527163] leading-relaxed">
+                                        {{ strip_tags($messageDoctor->homepage_message ?: $messageDoctor->biography ?: $messageDoctor->bio ?: 'Our doctors combine clinical experience with compassionate, patient-centred care. We take time to listen, explain your options clearly, and support your family through every stage of treatment.') }}
                                     </p>
                                     <div class="mt-5 pt-4 border-t border-slate-100">
-                                        <p class="font-['Prata',serif] text-xl font-bold text-[#223645]">{{ $messageDoctor->display_name }}</p>
-                                        <p class="mt-1 text-sm font-bold text-[#b10303]">{{ $messageDoctor->specialty }}</p>
-                                    </div>
-                                    <div class="mt-6">
-                                        <a href="{{ route('doctors.show', $messageDoctor->slug) }}" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#b10303] hover:bg-[#c91845] text-white text-xs sm:text-sm font-bold transition shadow-md shadow-[#b10303]/25">
-                                            Meet {{ $messageDoctor->display_name }}
-                                            <i class="fa-solid fa-arrow-right text-[11px]"></i>
-                                        </a>
+                                        <div>
+                                            <p class="font-['Prata',serif] text-xl font-bold text-[#013220]">{{ $messageDoctor->display_name }}</p>
+                                            <p class="mt-1 text-sm font-bold text-[#C9A227]">{{ $messageDoctor->specialty }}</p>
+                                        </div>
                                     </div>
                                 </div>
                             </article>
@@ -1180,17 +959,18 @@
     <!-- ============================================================ -->
     <!-- 11. TESTIMONIALS SECTION ("Words From Our Customers")         -->
     <!-- ============================================================ -->
+    @if ($siteSetting?->show_testimonials_on_homepage ?? true)
     <section id="testimonials" class="py-24 bg-white">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-            <div class="text-[#b10303] text-xs sm:text-sm font-bold uppercase tracking-widest">
+            <div class="text-[#C9A227] text-xs sm:text-sm font-bold uppercase tracking-widest">
                 - TESTIMONIALS -
             </div>
 
-            <h2 class="text-3xl sm:text-4xl lg:text-[42px] font-['Prata',serif] text-[#223645] leading-snug">
+            <h2 class="text-3xl sm:text-4xl lg:text-[42px] font-['Prata',serif] text-[#013220] leading-snug">
                 Words From Our Patients
             </h2>
 
-            <p class="text-base sm:text-lg text-[#647589] leading-relaxed max-w-xl mx-auto">
+            <p class="text-base sm:text-lg text-[#527163] leading-relaxed max-w-xl mx-auto">
                 Real experiences from families and patients treated with care at Lumbini Health Care Center.
             </p>
 
@@ -1200,7 +980,7 @@
                     <div class="cursor-pointer transition duration-300" @click="activeTestimonial = idx">
                         <img :src="item.avatar_url" :alt="item.patient_name" 
                              :class="activeTestimonial === idx 
-                                ? 'w-20 h-20 border-4 border-[#b10303] shadow-xl scale-110' 
+                                ? 'w-20 h-20 border-4 border-[#C9A227] shadow-xl scale-110' 
                                 : 'w-12 h-12 border-2 border-slate-200 opacity-60 hover:opacity-100 hover:scale-105'"
                              class="rounded-full object-cover transition duration-300">
                     </div>
@@ -1215,25 +995,26 @@
             </div>
 
             <!-- Dynamic Quote Text -->
-            <p class="text-base sm:text-lg md:text-xl text-[#223645] italic leading-relaxed max-w-2xl mx-auto min-h-[4.5rem] transition"
+            <p class="text-base sm:text-lg md:text-xl text-[#013220] italic leading-relaxed max-w-2xl mx-auto min-h-[4.5rem] transition"
                x-text="'“' + testimonials[activeTestimonial]?.review + '”'">
             </p>
 
             <div>
-                <h4 class="font-['Prata',serif] font-bold text-lg sm:text-xl text-[#223645]" x-text="testimonials[activeTestimonial]?.patient_name"></h4>
-                <p class="text-sm text-[#647589] mt-0.5" x-text="testimonials[activeTestimonial]?.patient_role"></p>
+                <h4 class="font-['Prata',serif] font-bold text-lg sm:text-xl text-[#013220]" x-text="testimonials[activeTestimonial]?.patient_name"></h4>
+                <p class="text-sm text-[#527163] mt-0.5" x-text="testimonials[activeTestimonial]?.patient_role"></p>
             </div>
 
             <!-- Small indicator dots -->
             <div class="flex justify-center items-center gap-2 pt-2">
                 <template x-for="(item, idx) in testimonials" :key="'dot-' + item.id">
                     <button type="button" @click="activeTestimonial = idx"
-                            :class="activeTestimonial === idx ? 'w-6 bg-[#b10303]' : 'w-2 bg-slate-300'"
+                            :class="activeTestimonial === idx ? 'w-6 bg-[#0A6438]' : 'w-2 bg-slate-300'"
                             class="h-1.5 rounded-full transition-all duration-300"></button>
                 </template>
             </div>
         </div>
     </section>
+    @endif
 
     {{-- Homepage FAQs are available on the dedicated /faqs page. --}}
     {{--
@@ -1243,13 +1024,13 @@
     <section id="faq" class="py-24 brivona-pattern-bg border-t border-slate-200/60">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-2xl mx-auto mb-16 space-y-3">
-                <div class="text-[#b10303] text-xs sm:text-sm font-bold uppercase tracking-widest">
+                <div class="text-[#C9A227] text-xs sm:text-sm font-bold uppercase tracking-widest">
                     - FAQ -
                 </div>
-                <h2 class="text-3xl sm:text-4xl lg:text-[42px] font-['Prata',serif] text-[#223645] leading-snug">
+                <h2 class="text-3xl sm:text-4xl lg:text-[42px] font-['Prata',serif] text-[#013220] leading-snug">
                     Frequently Asked Questions
                 </h2>
-                <p class="text-base sm:text-lg text-[#647589] leading-relaxed">
+                <p class="text-base sm:text-lg text-[#527163] leading-relaxed">
                     Find answers regarding doctor availability, diagnostic services, emergency admission, and healthcare policies in Bhairahawa.
                 </p>
             </div>
@@ -1260,13 +1041,13 @@
                 <!-- FAQ 1 -->
                 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden transition">
                     <button type="button" @click="activeFaq = (activeFaq === 1 ? null : 1)" 
-                            class="w-full p-5 sm:p-6 text-left flex items-center justify-between font-bold text-[#223645] hover:text-[#b10303] transition cursor-pointer">
+                            class="w-full p-5 sm:p-6 text-left flex items-center justify-between font-bold text-[#013220] hover:text-[#0A6438] transition cursor-pointer">
                         <span class="text-base sm:text-lg font-['Prata',serif]">What are the outpatient (OPD) consultation hours at Lumbini Health Care?</span>
-                        <span class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-xs text-[#b10303] transition transform" :class="activeFaq === 1 ? 'rotate-180 bg-rose-50' : ''">
+                        <span class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-xs text-[#C9A227] transition transform" :class="activeFaq === 1 ? 'rotate-180 bg-rose-50' : ''">
                             <i class="fa-solid fa-chevron-down"></i>
                         </span>
                     </button>
-                    <div x-show="activeFaq === 1" x-collapse class="px-5 sm:px-6 pb-5 sm:pb-6 text-sm sm:text-base text-[#647589] leading-relaxed border-t border-slate-100 pt-3">
+                    <div x-show="activeFaq === 1" x-collapse class="px-5 sm:px-6 pb-5 sm:pb-6 text-sm sm:text-base text-[#527163] leading-relaxed border-t border-slate-100 pt-3">
                         Our regular Outpatient Department (OPD) is open from Sunday to Friday between <strong>7:00 AM and 8:00 PM</strong>. Special consultant rounds (Gynecology, Cardiology, Pediatrics) typically operate from 10:00 AM to 4:00 PM. Emergency triage and the in-house pharmacy remain open 24 hours a day.
                     </div>
                 </div>
@@ -1274,13 +1055,13 @@
                 <!-- FAQ 2 -->
                 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden transition">
                     <button type="button" @click="activeFaq = (activeFaq === 2 ? null : 2)" 
-                            class="w-full p-5 sm:p-6 text-left flex items-center justify-between font-bold text-[#223645] hover:text-[#b10303] transition cursor-pointer">
+                            class="w-full p-5 sm:p-6 text-left flex items-center justify-between font-bold text-[#013220] hover:text-[#0A6438] transition cursor-pointer">
                         <span class="text-base sm:text-lg font-['Prata',serif]">How can I reserve a prioritized doctor appointment?</span>
-                        <span class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-xs text-[#b10303] transition transform" :class="activeFaq === 2 ? 'rotate-180 bg-rose-50' : ''">
+                        <span class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-xs text-[#C9A227] transition transform" :class="activeFaq === 2 ? 'rotate-180 bg-rose-50' : ''">
                             <i class="fa-solid fa-chevron-down"></i>
                         </span>
                     </button>
-                    <div x-show="activeFaq === 2" x-collapse class="px-5 sm:px-6 pb-5 sm:pb-6 text-sm sm:text-base text-[#647589] leading-relaxed border-t border-slate-100 pt-3">
+                    <div x-show="activeFaq === 2" x-collapse class="px-5 sm:px-6 pb-5 sm:pb-6 text-sm sm:text-base text-[#527163] leading-relaxed border-t border-slate-100 pt-3">
                         You can easily schedule your visit using the online appointment form below on this website, or by calling our direct clinic desk at <strong>+977-071-591486</strong>. Our reception team will assign your time slot and confirm via phone within 15 minutes.
                     </div>
                 </div>
@@ -1288,13 +1069,13 @@
                 <!-- FAQ 3 -->
                 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden transition">
                     <button type="button" @click="activeFaq = (activeFaq === 3 ? null : 3)" 
-                            class="w-full p-5 sm:p-6 text-left flex items-center justify-between font-bold text-[#223645] hover:text-[#b10303] transition cursor-pointer">
+                            class="w-full p-5 sm:p-6 text-left flex items-center justify-between font-bold text-[#013220] hover:text-[#0A6438] transition cursor-pointer">
                         <span class="text-base sm:text-lg font-['Prata',serif]">Are Color Doppler Ultrasound (USG) and laboratory reports given same-day?</span>
-                        <span class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-xs text-[#b10303] transition transform" :class="activeFaq === 3 ? 'rotate-180 bg-rose-50' : ''">
+                        <span class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-xs text-[#C9A227] transition transform" :class="activeFaq === 3 ? 'rotate-180 bg-rose-50' : ''">
                             <i class="fa-solid fa-chevron-down"></i>
                         </span>
                     </button>
-                    <div x-show="activeFaq === 3" x-collapse class="px-5 sm:px-6 pb-5 sm:pb-6 text-sm sm:text-base text-[#647589] leading-relaxed border-t border-slate-100 pt-3">
+                    <div x-show="activeFaq === 3" x-collapse class="px-5 sm:px-6 pb-5 sm:pb-6 text-sm sm:text-base text-[#527163] leading-relaxed border-t border-slate-100 pt-3">
                         Yes. Standard obstetric and abdominal ultrasounds, digital 12-lead ECGs, and routine blood tests (CBC, sugar, lipid profiles, thyroid panels) are processed through automated Japanese analyzers with verified medical reports delivered on the exact same day.
                     </div>
                 </div>
@@ -1302,13 +1083,13 @@
                 <!-- FAQ 4 -->
                 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden transition">
                     <button type="button" @click="activeFaq = (activeFaq === 4 ? null : 4)" 
-                            class="w-full p-5 sm:p-6 text-left flex items-center justify-between font-bold text-[#223645] hover:text-[#b10303] transition cursor-pointer">
+                            class="w-full p-5 sm:p-6 text-left flex items-center justify-between font-bold text-[#013220] hover:text-[#0A6438] transition cursor-pointer">
                         <span class="text-base sm:text-lg font-['Prata',serif]">What specialized maternal and women's health services do you offer?</span>
-                        <span class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-xs text-[#b10303] transition transform" :class="activeFaq === 4 ? 'rotate-180 bg-rose-50' : ''">
+                        <span class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-xs text-[#C9A227] transition transform" :class="activeFaq === 4 ? 'rotate-180 bg-rose-50' : ''">
                             <i class="fa-solid fa-chevron-down"></i>
                         </span>
                     </button>
-                    <div x-show="activeFaq === 4" x-collapse class="px-5 sm:px-6 pb-5 sm:pb-6 text-sm sm:text-base text-[#647589] leading-relaxed border-t border-slate-100 pt-3">
+                    <div x-show="activeFaq === 4" x-collapse class="px-5 sm:px-6 pb-5 sm:pb-6 text-sm sm:text-base text-[#527163] leading-relaxed border-t border-slate-100 pt-3">
                         Headed by senior obstetrician-gynecologists, our maternal unit offers comprehensive prenatal care, fetal anomaly scanning, painless labor guidance, fertility counseling, cervical cancer screening (Pap smear), and adolescent reproductive health checkups.
                     </div>
                 </div>
@@ -1316,13 +1097,13 @@
                 <!-- FAQ 5 -->
                 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden transition">
                     <button type="button" @click="activeFaq = (activeFaq === 5 ? null : 5)" 
-                            class="w-full p-5 sm:p-6 text-left flex items-center justify-between font-bold text-[#223645] hover:text-[#b10303] transition cursor-pointer">
+                            class="w-full p-5 sm:p-6 text-left flex items-center justify-between font-bold text-[#013220] hover:text-[#0A6438] transition cursor-pointer">
                         <span class="text-base sm:text-lg font-['Prata',serif]">Where is Lumbini Health Care Center located and is parking available?</span>
-                        <span class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-xs text-[#b10303] transition transform" :class="activeFaq === 5 ? 'rotate-180 bg-rose-50' : ''">
+                        <span class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-xs text-[#C9A227] transition transform" :class="activeFaq === 5 ? 'rotate-180 bg-rose-50' : ''">
                             <i class="fa-solid fa-chevron-down"></i>
                         </span>
                     </button>
-                    <div x-show="activeFaq === 5" x-collapse class="px-5 sm:px-6 pb-5 sm:pb-6 text-sm sm:text-base text-[#647589] leading-relaxed border-t border-slate-100 pt-3">
+                    <div x-show="activeFaq === 5" x-collapse class="px-5 sm:px-6 pb-5 sm:pb-6 text-sm sm:text-base text-[#527163] leading-relaxed border-t border-slate-100 pt-3">
                         We are conveniently situated at <strong>Mayadevi-8, Motkolwa, Lumbini Road, Bhairahawa, Rupandehi, Nepal</strong>, easily accessible from the main highway and Lumbini Gate with dedicated ambulance access and patient vehicle parking.
                     </div>
                 </div>
@@ -1335,26 +1116,26 @@
     <!-- ============================================================ -->
     <!-- 13. FEATURED BLOG ARTICLES ("Featured Blog Articles")        -->
     <!-- ============================================================ -->
-    <section id="blog" class="py-24 bg-[#f0f5f8]">
+    <section id="blog" class="py-24 bg-[#F8FAFC]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <!-- Header -->
             <div class="text-center max-w-2xl mx-auto mb-16 space-y-3">
-                <div class="text-[#b10303] text-xs sm:text-sm font-bold uppercase tracking-widest">
+                <div class="text-[#C9A227] text-xs sm:text-sm font-bold uppercase tracking-widest">
                     - FROM BLOG -
                 </div>
-                <h2 class="text-3xl sm:text-4xl lg:text-[42px] font-['Prata',serif] text-[#223645] leading-snug">
+                <h2 class="text-3xl sm:text-4xl lg:text-[42px] font-['Prata',serif] text-[#013220] leading-snug">
                     Featured Health Articles & News
                 </h2>
-                <p class="text-base sm:text-lg text-[#647589] leading-relaxed">
+                <p class="text-base sm:text-lg text-[#527163] leading-relaxed">
                     Preventive medical insights, wellness guidance, and maternity care tips from our clinical team.
                 </p>
             </div>
 
             <div class="relative max-w-7xl mx-auto px-0 sm:px-10 lg:px-14">
-                <button type="button" class="blog-carousel-prev absolute z-10 left-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white border border-slate-200 text-[#223645] shadow-md hover:bg-[#b10303] hover:text-white hover:border-[#b10303] transition hidden sm:flex items-center justify-center" aria-label="Previous articles">
+                <button type="button" class="blog-carousel-prev absolute z-10 left-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white border border-slate-200 text-[#013220] shadow-md hover:bg-[#013220] hover:text-white hover:border-[#0A6438] transition hidden sm:flex items-center justify-center" aria-label="Previous articles">
                     <i class="fa-solid fa-arrow-left text-sm"></i>
                 </button>
-                <button type="button" class="blog-carousel-next absolute z-10 right-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white border border-slate-200 text-[#223645] shadow-md hover:bg-[#b10303] hover:text-white hover:border-[#b10303] transition hidden sm:flex items-center justify-center" aria-label="Next articles">
+                <button type="button" class="blog-carousel-next absolute z-10 right-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white border border-slate-200 text-[#013220] shadow-md hover:bg-[#013220] hover:text-white hover:border-[#0A6438] transition hidden sm:flex items-center justify-center" aria-label="Next articles">
                     <i class="fa-solid fa-arrow-right text-sm"></i>
                 </button>
 
@@ -1370,24 +1151,24 @@
 
                                     <div class="sm:w-1/2 p-6 flex flex-col justify-between space-y-3">
                                         <div class="space-y-2.5">
-                                            <div class="flex items-center gap-2 text-xs font-bold text-[#b10303] uppercase tracking-wider">
+                                            <div class="flex items-center gap-2 text-xs font-bold text-[#C9A227] uppercase tracking-wider">
                                                 <span>&bull; {{ $post->category }}</span>
                                                 <span>&bull; {{ $post->published_at ? $post->published_at->format('d M') : '25 Oct' }}</span>
                                             </div>
 
-                                            <h3 class="text-lg sm:text-xl font-['Prata',serif] font-bold text-[#223645] group-hover:text-[#b10303] transition leading-snug">
+                                            <h3 class="text-lg sm:text-xl font-['Prata',serif] font-bold text-[#013220] group-hover:text-[#0A6438] transition leading-snug">
                                                 {{ $post->title }}
                                             </h3>
 
-                                            <p class="text-sm sm:text-[15px] text-[#647589] leading-relaxed line-clamp-3">
+                                            <p class="text-sm sm:text-[15px] text-[#527163] leading-relaxed line-clamp-3">
                                                 {{ $post->excerpt }}
                                             </p>
                                         </div>
 
                                         <div class="pt-2">
-                                            <a href="{{ route('blog.show', $post->slug) }}" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#223645] hover:text-[#b10303] uppercase tracking-wider transition">
+                                            <a href="{{ route('blog.show', ['category' => \Illuminate\Support\Str::slug($post->category), 'slug' => $post->slug]) }}" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#013220] hover:text-[#0A6438] uppercase tracking-wider transition">
                                                 <span>Read More</span>
-                                                <i class="fa-solid fa-angles-right text-[10px] text-[#b10303]"></i>
+                                                <i class="fa-solid fa-angles-right text-[10px] text-[#C9A227]"></i>
                                             </a>
                                         </div>
                                     </div>
@@ -1403,9 +1184,9 @@
     </section>
 
     <!-- ============================================================ -->
-    <!-- 15. PRE-FOOTER CONTACT BAR (Solid Crimson #b10303)           -->
+    <!-- 15. PRE-FOOTER CONTACT BAR (Solid Crimson #0A6438)           -->
     <!-- ============================================================ -->
-    <section id="contact" class="py-10 bg-[#b10303] text-white">
+    <section id="contact" class="py-10 bg-[#0A6438] text-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center divide-y md:divide-y-0 md:divide-x divide-white/20">
                 
@@ -1445,7 +1226,7 @@
             </div>
             <div class="mt-8 pt-7 border-t border-white/20 flex flex-col sm:flex-row justify-center items-center gap-4 text-center">
                 <span class="text-sm font-medium text-white/85">Need immediate help or want to arrange a visit?</span>
-                <a href="tel:+977071591486" class="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-xs font-bold uppercase tracking-wider text-[#b10303] shadow-md hover:bg-slate-100 transition">
+                <a href="tel:+977071591486" class="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-xs font-bold uppercase tracking-wider text-[#C9A227] shadow-md hover:bg-slate-100 transition">
                     <i class="fa-solid fa-phone"></i>
                     Call Reception
                 </a>
@@ -1454,86 +1235,75 @@
     </section>
 
     <!-- ============================================================ -->
-    <!-- 15. MAIN DARK FOOTER (#172431)                              -->
+    <!-- 15. MAIN DARK FOOTER (#013220)                              -->
     <!-- ============================================================ -->
-    <footer class="bg-[#172431] text-slate-300 pt-16 pb-10 border-t border-slate-800">
+    <footer class="site-footer bg-[#013220] text-slate-300 pt-16 pb-10 border-t border-slate-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
                 
                 <!-- Col 1: About & Logo -->
                 <div class="space-y-4">
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 rounded-2xl bg-white p-1.5 flex items-center justify-center shadow-md overflow-hidden">
-                            <img src="{{ $siteSetting?->logo_url ?? asset('images/logo.jpg') }}" alt="{{ $siteSetting?->logo_alt ?? 'Lumbini Health Care Clinic logo' }}" class="w-full h-full object-contain">
-                        </div>
-                        <div>
-                            <span class="text-xl font-['Prata',serif] font-bold text-white block leading-tight">{{ $siteSetting?->footer_business_name ?? 'Lumbini Health Care Clinic' }}</span>
-                            <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">{{ $siteSetting?->footer_tagline ?? 'Care Clinic • Bhairahawa' }}</span>
-                        </div>
+                    <div>
+                        <span class="text-xl font-['Prata',serif] font-bold text-white block leading-tight">{{ $siteSetting?->footer_business_name ?? 'Lumbini Health Care Clinic' }}</span>
                     </div>
-                    <p class="text-xs text-slate-400 leading-relaxed">
+                    <p class="text-[15px] text-slate-400 leading-7">
                         {{ $siteSetting?->footer_description ?? 'Lumbini Health Care Center is a trusted polyclinic and diagnostic facility in Bhairahawa, Nepal. Delivering quality outpatient and maternity care with compassionate clinical leadership.' }}
                     </p>
-                    <div class="flex items-center gap-2 pt-1 text-xs text-white">
-                        <i class="fa-solid fa-phone text-[#b10303]"></i>
+                    <div class="flex items-center gap-2 pt-1 text-[15px] text-white">
+                        <i class="fa-solid fa-phone text-[#C9A227]"></i>
                         <span class="font-bold">{{ $siteSetting?->phone ?? '+977-071-591486' }}</span>
                     </div>
                     <div class="pt-2 flex items-center gap-2.5">
-                        @if (! $siteSetting || $siteSetting->facebook_url)<a href="{{ $siteSetting?->facebook_url ?? 'https://www.facebook.com/profile.php?id=100031414824460' }}" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center hover:bg-[#b10303] transition text-xs">
+                        @if (! $siteSetting || $siteSetting->facebook_url)<a href="{{ $siteSetting?->facebook_url ?? 'https://www.facebook.com/profile.php?id=100031414824460' }}" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center hover:bg-[#013220] transition text-xs">
                             <i class="fa-brands fa-facebook-f"></i>
                         </a>@endif
-                        @if ($siteSetting?->instagram_url)<a href="{{ $siteSetting->instagram_url }}" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center hover:bg-[#b10303] transition text-xs"><i class="fa-brands fa-instagram"></i></a>@endif
-                        @if ($siteSetting?->tiktok_url)<a href="{{ $siteSetting->tiktok_url }}" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center hover:bg-[#b10303] transition text-xs"><i class="fa-brands fa-tiktok"></i></a>@endif
-                        @if ($siteSetting?->youtube_url)<a href="{{ $siteSetting->youtube_url }}" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center hover:bg-[#b10303] transition text-xs"><i class="fa-brands fa-youtube"></i></a>@endif
-                        @if ($siteSetting?->twitter_url)<a href="{{ $siteSetting->twitter_url }}" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center hover:bg-[#b10303] transition text-xs"><i class="fa-brands fa-x-twitter"></i></a>@endif
-                        @if ($siteSetting?->linkedin_url)<a href="{{ $siteSetting->linkedin_url }}" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center hover:bg-[#b10303] transition text-xs"><i class="fa-brands fa-linkedin-in"></i></a>@endif
-                        @if ($siteSetting?->whatsapp_url)<a href="{{ $siteSetting->whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center hover:bg-[#b10303] transition text-xs"><i class="fa-brands fa-whatsapp"></i></a>@endif
+                        @if ($siteSetting?->instagram_url)<a href="{{ $siteSetting->instagram_url }}" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center hover:bg-[#013220] transition text-xs"><i class="fa-brands fa-instagram"></i></a>@endif
+                        @if ($siteSetting?->tiktok_url)<a href="{{ $siteSetting->tiktok_url }}" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center hover:bg-[#013220] transition text-xs"><i class="fa-brands fa-tiktok"></i></a>@endif
+                        @if ($siteSetting?->youtube_url)<a href="{{ $siteSetting->youtube_url }}" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center hover:bg-[#013220] transition text-xs"><i class="fa-brands fa-youtube"></i></a>@endif
+                        @if ($siteSetting?->twitter_url)<a href="{{ $siteSetting->twitter_url }}" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center hover:bg-[#013220] transition text-xs"><i class="fa-brands fa-x-twitter"></i></a>@endif
+                        @if ($siteSetting?->linkedin_url)<a href="{{ $siteSetting->linkedin_url }}" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center hover:bg-[#013220] transition text-xs"><i class="fa-brands fa-linkedin-in"></i></a>@endif
+                        @if ($siteSetting?->whatsapp_url)<a href="{{ $siteSetting->whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center hover:bg-[#013220] transition text-xs"><i class="fa-brands fa-whatsapp"></i></a>@endif
                     </div>
                 </div>
 
                 <!-- Col 2: Quick Links -->
                 <div>
-                    <h4 class="text-white font-['Prata',serif] font-bold text-sm mb-4 border-l-2 border-[#b10303] pl-3">Quick Links</h4>
-                    <ul class="space-y-2 text-xs">
-                        <li><a href="#home" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#b10303]">&bull;</span> Home</a></li>
-                        <li><a href="#about" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#b10303]">&bull;</span> About Us</a></li>
-                        <li><a href="{{ route('services.index') }}" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#b10303]">&bull;</span> All Services</a></li>
-                        <li><a href="#doctors" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#b10303]">&bull;</span> Specialist Doctors</a></li>
-                        <li><a href="{{ route('faqs.index') }}" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#b10303]">&bull;</span> FAQs</a></li>
-                        <li><a href="#contact" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#b10303]">&bull;</span> Contact Us</a></li>
-                        <li><a href="/stnapanel" class="hover:text-[#b10303] transition flex items-center gap-1.5"><span class="text-[#b10303]">&bull;</span> Admin Panel</a></li>
+                    <h4 class="text-white font-['Prata',serif] font-bold text-lg mb-4 border-l-2 border-[#C9A227] pl-3">Quick Links</h4>
+                    <ul class="space-y-2.5 text-[15px]">
+                        <li><a href="#home" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#C9A227]">&bull;</span> Home</a></li>
+                        <li><a href="#about" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#C9A227]">&bull;</span> About Us</a></li>
+                        <li><a href="#doctors" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#C9A227]">&bull;</span> Specialist Doctors</a></li>
+                        <li><a href="{{ route('faqs.index') }}" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#C9A227]">&bull;</span> FAQs</a></li>
+                        <li><a href="#contact" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#C9A227]">&bull;</span> Contact Us</a></li>
                     </ul>
                 </div>
 
                 <!-- Col 3: Departments -->
                 <div>
-                    <h4 class="text-white font-['Prata',serif] font-bold text-sm mb-4 border-l-2 border-[#b10303] pl-3">Our Services</h4>
-                    <ul class="space-y-2 text-xs">
-                        <li><a href="{{ route('services.show', 'gynecology-obstetrics') }}" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#b10303]">&bull;</span> Gynecology & Maternity</a></li>
-                        <li><a href="{{ route('services.show', 'general-medicine-opd') }}" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#b10303]">&bull;</span> General Medicine OPD</a></li>
-                        <li><a href="{{ route('services.show', 'pediatrics-child-care') }}" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#b10303]">&bull;</span> Pediatrics & Immunization</a></li>
-                        <li><a href="{{ route('services.show', 'orthopedics-spine-care') }}" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#b10303]">&bull;</span> Orthopedics & Joints</a></li>
-                        <li><a href="{{ route('services.show', 'digital-usg-diagnostic-lab') }}" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#b10303]">&bull;</span> Color Ultrasound (USG)</a></li>
-                        <li><a href="{{ route('services.show', '24-7-pharmacy-emergency') }}" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#b10303]">&bull;</span> 24/7 Pharmacy</a></li>
+                    <h4 class="text-white font-['Prata',serif] font-bold text-lg mb-4 border-l-2 border-[#C9A227] pl-3">Our Services</h4>
+                    <ul class="space-y-2.5 text-[15px]">
+                        <li><a href="{{ route('services.show', 'gynecology-obstetrics') }}" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#C9A227]">&bull;</span> Gynecology & Maternity</a></li>
+                        <li><a href="{{ route('services.show', 'digital-usg-diagnostic-lab') }}" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#C9A227]">&bull;</span> Color Ultrasound (USG)</a></li>
+                        <li><a href="{{ route('services.show', '24-7-pharmacy-emergency') }}" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#C9A227]">&bull;</span> 24/7 Pharmacy</a></li>
                     </ul>
                 </div>
 
                 <!-- Col 4: Official Facebook Profile & Updates -->
                 <div>
-                    <h4 class="text-white font-['Prata',serif] font-bold text-sm mb-4 border-l-2 border-[#b10303] pl-3">Official Page</h4>
-                    <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700/60 space-y-3 text-xs">
+                    <h4 class="text-white font-['Prata',serif] font-bold text-lg mb-4 border-l-2 border-[#C9A227] pl-3">Official Page</h4>
+                    <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700/60 space-y-3 text-[15px]">
                         <div class="flex items-center gap-2.5">
-                            <i class="fa-brands fa-facebook text-[#b10303] text-2xl"></i>
+                            <i class="fa-brands fa-facebook text-[#C9A227] text-2xl"></i>
                             <div>
-                                <h5 class="text-white font-bold">Lumbini Health Care Clinic</h5>
-                                <p class="text-[10px] text-slate-400">@lumbinihealthcareclinic</p>
+                                <h5 class="text-white font-bold text-[15px]">Lumbini Health Care Clinic</h5>
+                                <p class="text-[13px] text-slate-400">@lumbinihealthcareclinic</p>
                             </div>
                         </div>
-                        <p class="text-[11px] text-slate-300">
+                        <p class="text-[15px] text-slate-300 leading-relaxed">
                             Check daily OPD schedules, holiday announcements, and free medical camp updates on our official Facebook.
                         </p>
                         <a href="https://www.facebook.com/profile.php?id=100031414824460" target="_blank" rel="noopener noreferrer"
-                           class="inline-block w-full text-center py-2 px-3 rounded-lg bg-[#b10303] hover:bg-[#c91845] text-white font-bold text-xs uppercase tracking-wider transition">
+                           class="inline-block w-full text-center py-2.5 px-3 rounded-lg bg-[#0A6438] hover:bg-[#013220] text-white font-bold text-[15px] uppercase tracking-wider transition">
                             Visit Facebook Profile &rarr;
                         </a>
                     </div>
@@ -1542,8 +1312,8 @@
             </div>
 
             <!-- Bottom Sub-Footer -->
-            <div class="pt-6 border-t border-slate-800 text-center text-xs text-slate-500">
-                <p>&copy; {{ date('Y') }} <strong>Lumbini Health Care Center</strong>. All Rights Reserved. Crafted by <a href="https://www.siddhitechnepal.com" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-300 hover:text-[#b10303] transition">Siddhi Tech Nepal</a>.</p>
+            <div class="pt-7 border-t border-slate-800/80 text-center text-sm sm:text-[15px] font-light tracking-[0.015em] text-slate-400">
+                <p>&copy; {{ date('Y') }} <span class="font-normal text-slate-300">Lumbini Health Care Center</span>. All Rights Reserved. Crafted by <a href="https://www.siddhitechnepal.com" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-300 underline decoration-slate-600 underline-offset-4 hover:text-white hover:decoration-[#C9A227] transition">Siddhi Tech Nepal</a>.</p>
             </div>
         </div>
     </footer>
@@ -1553,7 +1323,7 @@
     <!-- ============================================================ -->
     <div class="fixed bottom-6 right-6 z-40 flex flex-col items-end gap-3">
         <!-- Floating Emergency Call Button -->
-        <a href="tel:+977071591486" class="flex items-center gap-2 px-4 py-3 rounded-full bg-[#b10303] text-white text-xs font-bold uppercase tracking-wider shadow-2xl hover:bg-[#c91845] hover:scale-105 active:scale-95 transition">
+        <a href="tel:+977071591486" class="flex items-center gap-2 px-4 py-3 rounded-full bg-[#0A6438] text-white text-xs font-bold uppercase tracking-wider shadow-2xl hover:bg-[#013220] hover:scale-105 active:scale-95 transition">
             <i class="fa-solid fa-phone-volume text-sm animate-bounce"></i>
             <span class="hidden sm:inline">071-591486</span>
         </a>
@@ -1568,7 +1338,7 @@
                 x-transition:leave-start="opacity-100 translate-y-0"
                 x-transition:leave-end="opacity-0 translate-y-4"
                 @click="window.scrollTo({ top: 0, behavior: 'smooth' })" 
-                class="w-11 h-11 rounded-full bg-[#223645] hover:bg-[#b10303] text-white flex items-center justify-center text-sm shadow-xl transition cursor-pointer" 
+                class="w-11 h-11 rounded-full bg-[#013220] hover:bg-[#013220] text-white flex items-center justify-center text-sm shadow-xl transition cursor-pointer" 
                 style="display: none;" 
                 title="Back to Top">
             <i class="fa-solid fa-arrow-up"></i>
@@ -1644,34 +1414,6 @@
             });
             }
 
-            const servicesCarousel = document.querySelector('.servicesCarousel');
-
-            if (servicesCarousel) {
-                const serviceCount = Number(servicesCarousel.dataset.serviceCount);
-
-                new Swiper(servicesCarousel, {
-                    slidesPerView: 1,
-                    spaceBetween: 24,
-                    speed: 650,
-                    loop: serviceCount > 3,
-                    grabCursor: true,
-                    navigation: {
-                        nextEl: '.services-carousel-next',
-                        prevEl: '.services-carousel-prev',
-                    },
-                    pagination: {
-                        el: '.services-carousel-pagination',
-                        clickable: true,
-                        bulletClass: 'inline-block w-2.5 h-2.5 rounded-full bg-slate-300 mx-1 cursor-pointer transition',
-                        bulletActiveClass: '!w-7 !bg-[#b10303]',
-                    },
-                    breakpoints: {
-                        640: { slidesPerView: 2, spaceBetween: 24 },
-                        1024: { slidesPerView: 3, spaceBetween: 32 },
-                    },
-                });
-            }
-
             const doctorMessageCarousel = document.querySelector('.doctorMessageCarousel');
 
             if (doctorMessageCarousel) {
@@ -1691,7 +1433,7 @@
                         el: '.doctor-message-pagination',
                         clickable: true,
                         bulletClass: 'inline-block w-2.5 h-2.5 rounded-full bg-slate-300 mx-1 cursor-pointer transition',
-                        bulletActiveClass: '!w-7 !bg-[#b10303]',
+                        bulletActiveClass: '!w-7 !bg-[#0A6438]',
                     },
                 });
             }
@@ -1706,6 +1448,7 @@
                     spaceBetween: 24,
                     speed: 650,
                     loop: doctorCount > 3,
+                    centerInsufficientSlides: true,
                     grabCursor: true,
                     navigation: {
                         nextEl: '.doctor-carousel-next',
@@ -1715,7 +1458,7 @@
                         el: '.doctor-carousel-pagination',
                         clickable: true,
                         bulletClass: 'inline-block w-2.5 h-2.5 rounded-full bg-slate-300 mx-1 cursor-pointer transition',
-                        bulletActiveClass: '!w-7 !bg-[#b10303]',
+                        bulletActiveClass: '!w-7 !bg-[#0A6438]',
                     },
                     breakpoints: {
                         640: { slidesPerView: 2, spaceBetween: 24 },
@@ -1744,7 +1487,7 @@
                         el: '.blog-carousel-pagination',
                         clickable: true,
                         bulletClass: 'inline-block w-2.5 h-2.5 rounded-full bg-slate-300 mx-1 cursor-pointer transition',
-                        bulletActiveClass: '!w-7 !bg-[#b10303]',
+                        bulletActiveClass: '!w-7 !bg-[#0A6438]',
                     },
                     breakpoints: {
                         640: { slidesPerView: 2, spaceBetween: 28 },

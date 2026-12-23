@@ -123,25 +123,6 @@ class PageResource extends Resource
                         ->maxItems(6)
                         ->addActionLabel('Add item')
                         ->columnSpanFull(),
-                    Repeater::make('statistics')
-                        ->label('Statistics')
-                        ->helperText('Used by the About Us design. Add up to four items.')
-                        ->schema([
-                            TextInput::make('value')->label('Number')->required()->maxLength(30),
-                            TextInput::make('label')->required()->maxLength(100),
-                            TextInput::make('icon')->label('Font Awesome icon class')->default('fa-regular fa-heart')->required()->columnSpanFull(),
-                        ])
-                        ->columns(2)
-                        ->default([
-                            ['value' => '3215', 'label' => 'Clients', 'icon' => 'fa-regular fa-user'],
-                            ['value' => '152', 'label' => 'Hospital Rooms', 'icon' => 'fa-solid fa-door-open'],
-                            ['value' => '30', 'label' => 'Years of Experience', 'icon' => 'fa-regular fa-heart'],
-                            ['value' => '130', 'label' => 'Qualified Staffs', 'icon' => 'fa-regular fa-thumbs-up'],
-                        ])
-                        ->minItems(1)
-                        ->maxItems(4)
-                        ->addActionLabel('Add statistic')
-                        ->columnSpanFull(),
                 ]),
             Section::make('Search engine details')
                 ->description('Optional details used in browser titles and search results.')

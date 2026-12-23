@@ -12,7 +12,6 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
@@ -52,9 +51,16 @@ class GalleryAlbumResource extends Resource
                         ->helperText('Recommended: 1600 × 1000 px. Oversized uploads are resized and compressed automatically.'),
                 ]),
                 Tab::make('Album photos')->icon('heroicon-o-photo')->components([
-                    Repeater::make('images')->label('Photos')->simple(
-                        FileUpload::make('image')->disk('public')->directory('gallery/photos')->image()->deletable()->required()
-                    )->columnSpanFull()->helperText('Add the images to display inside this album. Oversized uploads are resized and compressed automatically.'),
+                    FileUpload::make('images')
+                        ->label('Album photos')
+                        ->disk('public')
+                        ->directory('gallery/photos')
+                        ->image()
+                        ->multiple()
+                        ->reorderable()
+                        ->deletable()
+                        ->columnSpanFull()
+                        ->helperText('Upload and drag to order photos. The homepage uses the first four images from published albums, ordered by album and then photo.'),
                 ]),
                 Tab::make('Publishing')->icon('heroicon-o-globe-alt')->components([
                     Toggle::make('is_published')->label('Publish this album')->default(true)

@@ -57,7 +57,7 @@ class DatabaseSeeder extends Seeder
                         'answer' => 'Yes, our diagnostic imaging unit is equipped with high-resolution digital ultrasound systems providing detailed 3D/4D fetal scans and anomaly evaluations.',
                     ],
                     [
-                        'question' => 'Can I book a same-day appointment with Dr. Sushmita Adhikari?',
+                        'question' => 'Can I book a same-day appointment with Dr. Rukshana Haque?',
                         'answer' => 'Yes, same-day appointments are available depending on daily clinic slots. You can reserve online or call our helpline at 071-591486.',
                     ],
                 ],
@@ -217,15 +217,15 @@ class DatabaseSeeder extends Seeder
         $serviceEmerg = Service::updateOrCreate(
             ['slug' => '24-7-pharmacy-emergency'],
             [
-                'title' => '24/7 Pharmacy & Emergency',
-                'icon' => 'truck-medical',
-                'short_description' => 'Round-the-clock emergency first-aid triage, oxygen therapy, and fully stocked authentic pharmaceutical dispensary.',
-                'full_description' => 'Our 24/7 emergency unit is prepared around the clock to handle sudden medical crises with immediate stabilization, vital signs monitoring, continuous oxygen support, and minor wound management. The attached 24-hour retail dispensary maintains 100% genuine, cold-chain preserved medicines at regulated prices.',
+                'title' => 'Cardiology Service',
+                'icon' => 'heart-pulse',
+                'short_description' => 'Specialist cardiology consultations, heart-health assessments, ECG evaluation, and personalised care for cardiovascular conditions.',
+                'full_description' => 'Our Cardiology Service provides thoughtful, specialist-led care for heart and vascular health. From preventive cardiac assessment and ECG interpretation to ongoing management of cardiovascular conditions, we help patients make informed decisions at every stage of their care.',
                 'image_url' => 'https://images.unsplash.com/photo-1586015555751-63c2999824f5?auto=format&fit=crop&w=800&q=80',
                 'og_image' => 'https://images.unsplash.com/photo-1586015555751-63c2999824f5?auto=format&fit=crop&w=1200&h=630&q=80',
-                'meta_title' => '24/7 Pharmacy & Emergency Triage in Bhairahawa | Lumbini Health Care',
-                'meta_description' => 'Reliable 24-hour medical emergency first-aid, oxygen therapy, and authentic pharmacy dispensary in Bhairahawa. Open 365 days.',
-                'meta_keywords' => 'emergency clinic bhairahawa, 24 hour pharmacy butwal, night pharmacy rupandehi, oxygen support clinic nepal',
+                'meta_title' => 'Cardiology Service in Bhairahawa | Lumbini Health Care',
+                'meta_description' => 'Specialist cardiology consultations, ECG evaluation, heart-health assessment, and cardiovascular care in Bhairahawa.',
+                'meta_keywords' => 'cardiology bhairahawa, heart specialist rupandehi, ECG clinic bhairahawa, cardiovascular care nepal',
                 'canonical_url' => null,
                 'features' => [
                     '24/7 Dispensing of 100% Genuine Certified Medicines',
@@ -252,19 +252,18 @@ class DatabaseSeeder extends Seeder
         );
 
         // 3. Specialist Doctors with Comprehensive Medical Profiles
-        $drSushmita = Doctor::updateOrCreate(
-            ['slug' => 'dr-sushmita-adhikari'],
+        $drRukshana = Doctor::updateOrCreate(
+            ['slug' => 'dr-rukshana-haque'],
             [
-                'name' => 'Dr. Sushmita Adhikari',
-                'title_prefix' => 'Senior Consultant',
+                'name' => 'Dr. Rukshana Haque',
                 'specialty' => 'Gynecologist & Obstetrician',
-                'designation' => 'Head of Department - Obstetrics & Gynecology',
+                'designation' => 'Senior Gynecologist & Obstetrician',
                 'service_id' => $serviceGyn->id,
-                'qualification' => 'MBBS (T.U.), MD (OB/GYN) - TUTH, Fellowship in Infertility & Laparoscopy',
+                'qualification' => 'MBBS, MS (Pakistan)',
                 'nmc_number' => 'NMC Reg. No. 12845',
                 'experience_years' => '12+ Years',
                 'bio' => 'Leading specialist in high-risk pregnancy management, normal deliveries, infertility evaluations, and women reproductive health in Lumbini Province.',
-                'biography' => "Dr. Sushmita Adhikari is a distinguished Senior Consultant Gynecologist & Obstetrician with over 12 years of specialized clinical experience. She completed her MBBS and prestigious MD in Obstetrics & Gynecology from the Institute of Medicine (IOM), Tribhuvan University Teaching Hospital (TUTH), Kathmandu.\n\nDr. Adhikari is widely recognized for her compassionate patient communication and dedication to promoting safe, natural, and painless childbirth. Her clinical interests span high-risk obstetrics, repetitive pregnancy loss, polycystic ovarian syndrome (PCOS), and minimally invasive laparoscopic gynecological procedures. Under her leadership, the Maternity Department at Lumbini Health Care Center has become the preferred healthcare destination for expecting families across Bhairahawa, Butwal, and neighboring districts.",
+                'biography' => "Dr. Rukshana Haque is a distinguished Senior Consultant Gynecologist & Obstetrician with over 12 years of specialized clinical experience. She completed her MBBS and prestigious MD in Obstetrics & Gynecology from the Institute of Medicine (IOM), Tribhuvan University Teaching Hospital (TUTH), Kathmandu.\n\nDr. Haque is widely recognized for her compassionate patient communication and dedication to promoting safe, natural, and painless childbirth. Her clinical interests span high-risk obstetrics, repetitive pregnancy loss, polycystic ovarian syndrome (PCOS), and minimally invasive laparoscopic gynecological procedures. Under her leadership, the Maternity Department at Lumbini Health Care Center has become the preferred healthcare destination for expecting families across Bhairahawa, Butwal, and neighboring districts.",
                 'expertise_areas' => [
                     'High-Risk Pregnancy & Antenatal Care',
                     'Normal & Painless Vaginal Delivery',
@@ -303,19 +302,18 @@ class DatabaseSeeder extends Seeder
                 'opd_schedule' => "Sunday - Friday: 8:00 AM - 4:00 PM\nSaturday: Emergency Triage / On-Call Rounds",
                 'opd_days' => ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
                 'consultation_fee' => 'Rs. 600',
-                'room_number' => 'OPD Suite 101, 1st Floor',
-                'phone' => '+977-071-591486',
+                'phone' => '9867325654',
                 'emergency_contact' => '+977-9857012345',
-                'email' => 'dr.sushmita@lumbinihealthcare.com',
+                'email' => 'haqrukshana2055@gmail.com',
                 'image_url' => 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=600&q=80',
                 'og_image' => 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1200&h=630&q=80',
                 'facebook_url' => 'https://www.facebook.com/profile.php?id=100031414824460',
                 'twitter_url' => 'https://twitter.com',
                 'linkedin_url' => 'https://linkedin.com',
                 'instagram_url' => 'https://instagram.com',
-                'meta_title' => 'Dr. Sushmita Adhikari - Senior Gynecologist & Obstetrician in Bhairahawa',
-                'meta_description' => 'Book an appointment with Dr. Sushmita Adhikari, senior gynecologist in Bhairahawa at Lumbini Health Care Center. Specialized in high-risk pregnancy, normal delivery and infertility.',
-                'meta_keywords' => 'dr sushmita adhikari, gynecologist bhairahawa, lady doctor butwal, maternity doctor rupandehi, normal delivery nepal, infertility doctor bhairahawa',
+                'meta_title' => 'Dr. Rukshana Haque - Senior Gynecologist & Obstetrician in Bhairahawa',
+                'meta_description' => 'Book an appointment with Dr. Rukshana Haque, senior gynecologist in Bhairahawa at Lumbini Health Care Center. Specialized in high-risk pregnancy, normal delivery and infertility.',
+                'meta_keywords' => 'dr rukshana haque, gynecologist bhairahawa, lady doctor butwal, maternity doctor rupandehi, normal delivery nepal, infertility doctor bhairahawa',
                 'canonical_url' => null,
                 'is_featured' => true,
                 'is_available_for_booking' => true,
@@ -328,7 +326,6 @@ class DatabaseSeeder extends Seeder
             ['slug' => 'dr-ramesh-p-chaudhary'],
             [
                 'name' => 'Dr. Ramesh P. Chaudhary',
-                'title_prefix' => 'Senior Consultant',
                 'specialty' => 'Consultant Physician & Cardiologist',
                 'designation' => 'Chief of Internal Medicine & Critical Care',
                 'service_id' => $serviceMed->id,
@@ -375,7 +372,6 @@ class DatabaseSeeder extends Seeder
                 'opd_schedule' => "Sunday - Friday: 9:00 AM - 5:00 PM\nSaturday: Special OPD (10:00 AM - 1:00 PM)",
                 'opd_days' => ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
                 'consultation_fee' => 'Rs. 600',
-                'room_number' => 'OPD Suite 102, 1st Floor',
                 'phone' => '+977-071-591486',
                 'emergency_contact' => '+977-9857023456',
                 'email' => 'dr.ramesh@lumbinihealthcare.com',
@@ -400,7 +396,6 @@ class DatabaseSeeder extends Seeder
             ['slug' => 'dr-anjali-shrestha'],
             [
                 'name' => 'Dr. Anjali Shrestha',
-                'title_prefix' => 'Senior Consultant',
                 'specialty' => 'Senior Pediatrician & Neonatologist',
                 'designation' => 'Head of Child Health & Neonatal Care',
                 'service_id' => $servicePed->id,
@@ -445,7 +440,6 @@ class DatabaseSeeder extends Seeder
                 'opd_schedule' => "Sunday - Friday: 10:00 AM - 6:00 PM\nSaturday: On-call pediatric emergency",
                 'opd_days' => ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
                 'consultation_fee' => 'Rs. 500',
-                'room_number' => 'OPD Suite 103, 1st Floor (Child Friendly Wing)',
                 'phone' => '+977-071-591486',
                 'emergency_contact' => '+977-9857034567',
                 'email' => 'dr.anjali@lumbinihealthcare.com',
@@ -470,7 +464,6 @@ class DatabaseSeeder extends Seeder
             ['slug' => 'dr-bikash-sharma'],
             [
                 'name' => 'Dr. Bikash Sharma',
-                'title_prefix' => 'Consultant Surgeon',
                 'specialty' => 'Consultant Orthopedic & Spine Surgeon',
                 'designation' => 'Head of Orthopedics & Trauma Surgery',
                 'service_id' => $serviceOrtho->id,
@@ -515,7 +508,6 @@ class DatabaseSeeder extends Seeder
                 'opd_schedule' => "Sunday - Friday: 8:00 AM - 3:00 PM\nSaturday: Emergency Fracture Triage",
                 'opd_days' => ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
                 'consultation_fee' => 'Rs. 600',
-                'room_number' => 'OPD Suite 104, 1st Floor',
                 'phone' => '+977-071-591486',
                 'emergency_contact' => '+977-9857045678',
                 'email' => 'dr.bikash@lumbinihealthcare.com',
@@ -540,7 +532,6 @@ class DatabaseSeeder extends Seeder
             ['slug' => 'dr-pradip-neupane'],
             [
                 'name' => 'Dr. Pradip Neupane',
-                'title_prefix' => 'Consultant Radiologist',
                 'specialty' => 'Consultant Radiologist & Sonologist',
                 'designation' => 'Head of Diagnostic Sonography & Imaging',
                 'service_id' => $serviceDiag->id,
@@ -579,7 +570,6 @@ class DatabaseSeeder extends Seeder
                 'opd_schedule' => "Sunday - Saturday: 7:00 AM - 7:00 PM\nEmergency USG Available 24/7 on call",
                 'opd_days' => ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
                 'consultation_fee' => 'Rs. 500',
-                'room_number' => 'USG Suite B-1, Ground Floor',
                 'phone' => '+977-071-591486',
                 'emergency_contact' => '+977-9857056789',
                 'email' => 'dr.pradip@lumbinihealthcare.com',
@@ -607,7 +597,7 @@ class DatabaseSeeder extends Seeder
                 'patient_role' => 'Maternity Patient, Bhairahawa',
                 'avatar_url' => 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
                 'rating' => 5,
-                'review' => 'Dr. Sushmita and the nursing staff at Lumbini Health Care Center provided exceptional care during my pregnancy and delivery. Their prompt response and hygienic setup gave our family complete peace of mind!',
+                'review' => 'Dr. Rukshana and the nursing staff at Lumbini Health Care Center provided exceptional care during my pregnancy and delivery. Their prompt response and hygienic setup gave our family complete peace of mind!',
                 'is_active' => true,
             ]
         );
@@ -643,7 +633,7 @@ class DatabaseSeeder extends Seeder
                 'excerpt' => 'Discover critical trimester-by-trimester nutritional advice, ultrasound timelines, and warning signs every expectant parent must know.',
                 'content' => 'Regular prenatal checkups are the cornerstone of a safe pregnancy. At Lumbini Health Care Center, our obstetricians recommend early anomaly scans, balanced iron-folic acid intake, and frequent blood pressure monitoring to ensure both maternal and fetal well-being...',
                 'image_url' => 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=800&q=80',
-                'author_name' => 'Dr. Sushmita Adhikari',
+                'author_name' => 'Dr. Rukshana Haque',
                 'published_at' => now()->subDays(5),
                 'is_published' => true,
             ]
@@ -683,7 +673,7 @@ class DatabaseSeeder extends Seeder
             [
                 'patient_name' => 'Sarita Magar',
                 'patient_email' => 'sarita.m@example.com',
-                'doctor_id' => $drSushmita->id,
+                'doctor_id' => $drRukshana->id,
                 'service_id' => $serviceGyn->id,
                 'appointment_date' => now()->addDays(3),
                 'appointment_time' => '02:00 PM',

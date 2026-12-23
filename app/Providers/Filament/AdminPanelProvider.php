@@ -11,8 +11,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use Filament\Widgets\AccountWidget;
-use Filament\Widgets\FilamentInfoWidget;
+use Filament\View\PanelsRenderHook;
 use Filament\Tables\Columns\IconColumn;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -46,19 +45,23 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogo(fn () => asset('images/logo.jpg'))
             ->brandLogoHeight('2.75rem')
             ->favicon(fn () => asset('images/logo.jpg'))
+            ->viteTheme('resources/css/filament/admin/theme.css')
+            ->globalSearch(false)
+            ->databaseNotifications()
+            ->databaseNotificationsPolling('15s')
             ->colors([
                 'primary' => [
-                    50 => '#fff1f2',
-                    100 => '#ffe4e6',
-                    200 => '#fecdd3',
-                    300 => '#fda4af',
-                    400 => '#fb7185',
-                    500 => '#f43f5e',
-                    600 => '#b10303', // Brivona crimson brand color
-                    700 => '#be123c',
-                    800 => '#9f1239',
-                    900 => '#881337',
-                    950 => '#4c0519',
+                    50 => '#e8f3ed',
+                    100 => '#cce7d6',
+                    200 => '#9acfb0',
+                    300 => '#64b282',
+                    400 => '#2f8d58',
+                    500 => '#0A6438',
+                    600 => '#07522E', // LHC logo emerald green
+                    700 => '#053E24',
+                    800 => '#013220',
+                    900 => '#012618',
+                    950 => '#00190F',
                 ],
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
@@ -67,9 +70,14 @@ class AdminPanelProvider extends PanelProvider
                 Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            ->widgets([
-                AccountWidget::class,
-            ])
+            ->renderHook(
+                PanelsRenderHook::FOOTER,
+                fn (): \Illuminate\Contracts\View\View => view('filament.components.admin-footer'),
+            )
+            ->renderHook(
+                PanelsRenderHook::GLOBAL_SEARCH_AFTER,
+                fn (): \Illuminate\Contracts\View\View => view('filament.components.admin-clock'),
+            )
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

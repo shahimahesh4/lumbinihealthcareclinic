@@ -27,7 +27,7 @@ return new class extends Migration
             ['label' => 'Doctors', 'url' => '/doctors', 'display_order' => 4, 'is_active' => true, 'open_in_new_tab' => false, 'created_at' => $now, 'updated_at' => $now],
             ['label' => 'Testimonials', 'url' => '/#testimonials', 'display_order' => 5, 'is_active' => true, 'open_in_new_tab' => false, 'created_at' => $now, 'updated_at' => $now],
             ['label' => 'FAQ', 'url' => '/#faq', 'display_order' => 6, 'is_active' => true, 'open_in_new_tab' => false, 'created_at' => $now, 'updated_at' => $now],
-            ['label' => 'Blog', 'url' => '/#blog', 'display_order' => 7, 'is_active' => true, 'open_in_new_tab' => false, 'created_at' => $now, 'updated_at' => $now],
+            ['label' => 'Blog', 'url' => '/blog', 'display_order' => 7, 'is_active' => true, 'open_in_new_tab' => false, 'created_at' => $now, 'updated_at' => $now],
             ['label' => 'Gallery', 'url' => '/gallery', 'display_order' => 8, 'is_active' => true, 'open_in_new_tab' => false, 'created_at' => $now, 'updated_at' => $now],
             ['label' => 'Contact Us', 'url' => '/#contact', 'display_order' => 9, 'is_active' => true, 'open_in_new_tab' => false, 'created_at' => $now, 'updated_at' => $now],
         ]);

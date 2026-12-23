@@ -1,0 +1,64 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+/* Include custom Filament widgets and their Blade utility classes in the admin build. */
+@source '../../../../app/Filament/**/*.php';
+@source '../../../views/filament/**/*.blade.php';
+
+/* LHC administrative navigation: derived from the clinic logo. */
+.fi-sidebar {
+    background-color: #013220 !important;
+}
+
+.fi-sidebar .fi-sidebar-header,
+.fi-sidebar .fi-sidebar-header-controls {
+    background-color: #013220 !important;
+}
+
+.fi-sidebar .fi-sidebar-header-controls::after,
+.fi-sidebar .fi-sidebar-footer {
+    border-color: rgb(255 255 255 / 15%) !important;
+}
+
+.fi-sidebar .fi-sidebar-group-label {
+    color: #C9A227 !important;
+}
+
+.fi-sidebar .fi-sidebar-item-label,
+.fi-sidebar .fi-sidebar-database-notifications-btn-label {
+    color: rgb(255 255 255 / 84%) !important;
+}
+
+.fi-sidebar .fi-sidebar-item-btn > .fi-icon,
+.fi-sidebar .fi-sidebar-group-btn .fi-icon,
+.fi-sidebar .fi-sidebar-database-notifications-btn > .fi-icon {
+    color: rgb(255 255 255 / 62%) !important;
+}
+
+.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
+.fi-sidebar .fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover,
+.fi-sidebar .fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:focus-visible,
+.fi-sidebar .fi-sidebar-group-dropdown-trigger-btn:hover,
+.fi-sidebar .fi-sidebar-group-dropdown-trigger-btn:focus-visible,
+.fi-sidebar .fi-sidebar-database-notifications-btn:hover,
+.fi-sidebar .fi-sidebar-database-notifications-btn:focus-visible {
+    background-color: #0A6438 !important;
+}
+
+.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon,
+.fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label {
+    color: #ffffff !important;
+}
+
+.fi-sidebar .fi-sidebar-item.fi-active .fi-sidebar-item-grouped-border-part {
+    background-color: #C9A227 !important;
+}
+
+/* Keep long navigation menus usable without showing a distracting scrollbar. */
+.fi-sidebar-nav {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.fi-sidebar-nav::-webkit-scrollbar {
+    display: none;
+}

@@ -36,15 +36,38 @@ class Doctor extends Model
     }
 
     /**
-     * Full Display Name with Prefix
+     * Present doctor titles consistently across public and administrative views.
      */
+    public function getNameAttribute(?string $value): string
+    {
+        $name = trim((string) $value);
+
+        return preg_replace('/^Dr\.?\s*/i', 'Dr. ', $name) ?? $name;
+    }
+
     public function getDisplayNameAttribute(): string
     {
-        if ($this->title_prefix && !str_starts_with($this->name, $this->title_prefix)) {
-            return "{$this->title_prefix} {$this->name}";
+        return $this->card_name;
+    }
+
+    /**
+     * A compact name for doctor cards, without a clinical designation prefix.
+     */
+    public function getCardNameAttribute(): string
+    {
+        $name = trim($this->name);
+        $prefixes = array_filter([
+            'Senior Consultant',
+            'Consultant Surgeon',
+            'Consultant Physician',
+            'Consultant',
+        ]);
+
+        foreach ($prefixes as $prefix) {
+            $name = preg_replace('/^' . preg_quote($prefix, '/') . '\\s+/i', '', $name) ?? $name;
         }
 
-        return $this->name;
+        return $name;
     }
 
     /**

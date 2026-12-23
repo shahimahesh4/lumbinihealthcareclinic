@@ -15,7 +15,7 @@ class FaqController extends Controller
             ->orderBy('display_order')
             ->get(['question', 'answer']);
 
-        $faqGroups = Service::query()
+        $faqGroups = Service::published()
             ->orderBy('display_order')
             ->get()
             ->map(function (Service $service): ?array {

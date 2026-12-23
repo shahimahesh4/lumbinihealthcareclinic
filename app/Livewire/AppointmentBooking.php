@@ -5,6 +5,8 @@ namespace App\Livewire;
 use App\Models\Appointment;
 use App\Models\Doctor;
 use App\Models\Service;
+use App\Models\User;
+use Filament\Notifications\Notification;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -15,18 +17,27 @@ class AppointmentBooking extends Component
     public string $patient_email = '';
     public ?int $doctor_id = null;
     public ?int $service_id = null;
+    public bool $lockDoctor = false;
+    public bool $lockService = false;
+    public ?int $lockedDoctorId = null;
+    public ?int $lockedServiceId = null;
     public string $appointment_date = '';
     public string $appointment_time = '10:00 AM';
     public string $message = '';
     public ?string $successMessage = null;
 
-    public function mount(?int $serviceId = null, ?int $doctorId = null): void
+    public function mount(?int $serviceId = null, ?int $doctorId = null, bool $lockDoctor = false, bool $lockService = false): void
     {
+        $this->lockDoctor = $lockDoctor;
+        $this->lockService = $lockService;
+
         if ($serviceId) {
             $this->service_id = $serviceId;
+            $this->lockedServiceId = $serviceId;
         }
         if ($doctorId) {
             $this->doctor_id = $doctorId;
+            $this->lockedDoctorId = $doctorId;
         }
     }
 
@@ -47,20 +58,49 @@ class AppointmentBooking extends Component
     #[On('select-doctor')]
     public function selectDoctor(int $doctorId): void
     {
+        if ($this->lockDoctor) {
+            return;
+        }
+
         $this->doctor_id = $doctorId;
     }
 
     #[On('select-service')]
     public function selectService(int $serviceId): void
     {
+        if ($this->lockService) {
+            return;
+        }
+
         $this->service_id = $serviceId;
+    }
+
+    public function updatedDoctorId(): void
+    {
+        if ($this->lockDoctor) {
+            $this->doctor_id = $this->lockedDoctorId;
+        }
+    }
+
+    public function updatedServiceId(): void
+    {
+        if ($this->lockService) {
+            $this->service_id = $this->lockedServiceId;
+        }
     }
 
     public function submit()
     {
+        if ($this->lockDoctor) {
+            $this->doctor_id = $this->lockedDoctorId;
+        }
+        if ($this->lockService) {
+            $this->service_id = $this->lockedServiceId;
+        }
+
         $this->validate();
 
-        Appointment::create([
+        $appointment = Appointment::create([
             'patient_name' => $this->patient_name,
             'patient_phone' => $this->patient_phone,
             'patient_email' => $this->patient_email ?: null,
@@ -72,7 +112,16 @@ class AppointmentBooking extends Component
             'status' => 'pending',
         ]);
 
-        $this->reset(['patient_name', 'patient_phone', 'patient_email', 'doctor_id', 'service_id', 'appointment_date', 'message']);
+        Notification::make()
+            ->title('New website appointment')
+            ->body("{$appointment->patient_name} requested an appointment for {$appointment->appointment_date->format('M d, Y')} at {$appointment->appointment_time}.")
+            ->icon('heroicon-o-calendar-days')
+            ->iconColor('success')
+            ->sendToDatabase(User::query()->get());
+
+        $this->reset(['patient_name', 'patient_phone', 'patient_email', 'appointment_date', 'message']);
+        $this->doctor_id = $this->lockDoctor ? $this->lockedDoctorId : null;
+        $this->service_id = $this->lockService ? $this->lockedServiceId : null;
         $this->appointment_time = '10:00 AM';
 
         $this->successMessage = 'Your appointment request has been successfully submitted! Our medical reception at Lumbini Health Care will contact you shortly to confirm your schedule.';
@@ -82,7 +131,7 @@ class AppointmentBooking extends Component
     {
         return view('livewire.appointment-booking', [
             'doctors' => Doctor::where('is_active', true)->orderBy('display_order')->get(),
-            'services' => Service::orderBy('display_order')->get(),
+            'services' => Service::published()->orderBy('display_order')->get(),
         ]);
     }
 }
