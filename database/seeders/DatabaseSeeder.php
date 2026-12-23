@@ -215,7 +215,7 @@ class DatabaseSeeder extends Seeder
         );
 
         $serviceEmerg = Service::updateOrCreate(
-            ['slug' => '24-7-pharmacy-emergency'],
+            ['slug' => 'cardiology-service'],
             [
                 'title' => 'Cardiology Service',
                 'icon' => 'heart-pulse',

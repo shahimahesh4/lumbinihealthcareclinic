@@ -1,0 +1,32 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        if (! Schema::hasTable('services')) {
+            return;
+        }
+
+        DB::table('services')
+            ->where('slug', '24-7-pharmacy-emergency')
+            ->where('title', 'Cardiology Service')
+            ->update(['slug' => 'cardiology-service', 'updated_at' => now()]);
+    }
+
+    public function down(): void
+    {
+        if (! Schema::hasTable('services')) {
+            return;
+        }
+
+        DB::table('services')
+            ->where('slug', 'cardiology-service')
+            ->where('title', 'Cardiology Service')
+            ->update(['slug' => '24-7-pharmacy-emergency', 'updated_at' => now()]);
+    }
+};

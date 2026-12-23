@@ -458,7 +458,7 @@
                     <ul class="space-y-2.5 text-base">
                         <li><a href="{{ route('services.show', 'gynecology-obstetrics') }}" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#C9A227]">&bull;</span> Gynecology & Maternity</a></li>
                         <li><a href="{{ route('services.show', 'digital-usg-diagnostic-lab') }}" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#C9A227]">&bull;</span> Color Ultrasound (USG)</a></li>
-                        <li><a href="{{ route('services.show', '24-7-pharmacy-emergency') }}" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#C9A227]">&bull;</span> 24/7 Pharmacy</a></li>
+                        <li><a href="{{ route('services.show', 'cardiology-service') }}" class="hover:text-white transition flex items-center gap-1.5"><span class="text-[#C9A227]">&bull;</span> Cardiology Service</a></li>
                     </ul>
                 </div>
 

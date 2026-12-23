@@ -33,6 +33,7 @@ Route::get('/blog/{category}', [BlogController::class, 'category'])->name('blog.
 
 // Services Routes
 Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
+Route::redirect('/services/24-7-pharmacy-emergency', '/services/cardiology-service', 301);
 Route::get('/services/{slug}', [ServiceController::class, 'show'])->name('services.show');
 
 // Specialist Doctors Routes
